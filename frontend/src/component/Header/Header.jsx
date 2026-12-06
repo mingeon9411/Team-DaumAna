@@ -17,15 +17,16 @@ const isNaturalLanguageSearch = (query) =>
     /추천|찾아|보여|싶|위한|어울|공간|방|거실|원룸|신혼/.test(query)
   );
 
-// 9월 가을 시즌 연출 — 헤더 배너 위로 단풍잎이 흩날리며 떨어진다. Sidebar.css의
-// 옛 한국관 꽃잎 연출(khPetal)과 같은 방식: Math.random() 대신 인덱스 기반
-// 의사난수로 좌표·타이밍을 고정해 리렌더될 때마다 잎이 순간이동하지 않게 한다.
-const HEADER_LEAVES = Array.from({ length: 10 }, (_, i) => ({
-  left: (i * 9.7 + 4) % 100,
-  delay: (i * 0.83) % 8,
-  duration: 7 + ((i * 1.31) % 5),
+// 겨울 크리스마스 시즌 연출 — 헤더 배너 위로 눈송이·별·오너먼트가 흩날리며 떨어진다.
+// Sidebar.css의 옛 한국관 꽃잎 연출(khPetal)과 같은 방식: Math.random() 대신 인덱스
+// 기반 의사난수로 좌표·타이밍을 고정해 리렌더될 때마다 순간이동하지 않게 한다.
+// kind: 0·1 눈송이, 2 금색 별, 3 빨간 오너먼트, 4 초록 오너먼트.
+const HEADER_SNOW = Array.from({ length: 14 }, (_, i) => ({
+  left: (i * 7.3 + 3) % 100,
+  delay: (i * 0.71) % 9,
+  duration: 8 + ((i * 1.31) % 5),
   scale: 0.6 + ((i * 0.43) % 0.6),
-  hue: i % 4,
+  kind: i % 5,
 }));
 
 function Header() {
@@ -256,16 +257,16 @@ function Header() {
       isProductPage ? "productPageHeader" : ""
     } ${isPastelPage ? "homePageHeader" : ""} ${showExpandedNav ? "expanded" : ""}`}
     >
-      <div className="headerLeaves" aria-hidden="true">
-        {HEADER_LEAVES.map((l, i) => (
+      <div className="headerSnow" aria-hidden="true">
+        {HEADER_SNOW.map((s, i) => (
           <span
             key={i}
-            className={`headerLeaf headerLeaf-${l.hue}`}
+            className={`headerFlake headerFlake-${s.kind}`}
             style={{
-              left: `${l.left}%`,
-              animationDelay: `${l.delay}s`,
-              animationDuration: `${l.duration}s`,
-              "--headerLeafScale": l.scale,
+              left: `${s.left}%`,
+              animationDelay: `${s.delay}s`,
+              animationDuration: `${s.duration}s`,
+              "--headerFlakeScale": s.scale,
             }}
           />
         ))}
