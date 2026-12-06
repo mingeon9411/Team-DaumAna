@@ -260,6 +260,79 @@ body.dark[data-bg][data-pastel] .header.homePageHeader::before {
 .headerFlake-3 { background: radial-gradient(circle at 32% 30%, #ffb3b3, #d62f3a 55%, #8e1620 100%); }
 .headerFlake-4 { background: radial-gradient(circle at 32% 30%, #b8f0c8, #2e9e55 55%, #1a5e33 100%); }
 
+/* 로고(헤더 정중앙) 양옆 대칭 트리 — 영문 필기체 로고("Home, Made Yours",
+   폭 약 200px)와도 겹치지 않도록 중심에서 135px 떨어뜨린다. */
+.headerTree {
+  position: absolute;
+  top: 50%;
+  width: 30px;
+  height: 39px;
+  transform: translateY(-50%);
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.12));
+}
+
+.headerTree--left { left: calc(50% - 135px - 30px); }
+.headerTree--right { left: calc(50% + 135px); }
+
+.headerTreeStar {
+  transform-origin: 20px 6px;
+  animation: headerTreeStarGlow 2.4s ease-in-out infinite;
+}
+
+.headerTreeBall {
+  animation: headerTreeBallBlink 1.8s ease-in-out infinite;
+}
+
+.headerTreeBall:nth-of-type(2n) { animation-delay: -0.9s; }
+.headerTreeBall:nth-of-type(3n) { animation-delay: -0.45s; }
+
+@keyframes headerTreeStarGlow {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 2px rgba(255, 220, 120, 0.9)); }
+  50% { transform: scale(1.15); filter: drop-shadow(0 0 4px rgba(255, 220, 120, 1)); }
+}
+
+@keyframes headerTreeBallBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@media (max-width: 768px) {
+  .headerTree { display: none; }
+}
+
+/* 배너 좌우 빈 공간(검색창~왼쪽 트리, 오른쪽 트리~내비) 가운데쯤에 루돌프·산타.
+   둘이 살짝 엇박자로 까딱거리고, 루돌프 코는 빨갛게 빛난다. 화면이 좁아지면
+   검색창·내비와 부딪히므로 1350px 이하에선 숨긴다. */
+.headerCharacter {
+  position: absolute;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.12));
+  animation: headerCharacterBob 3s ease-in-out infinite;
+}
+
+.headerCharacter--rudolph { left: calc(50% - 280px); }
+.headerCharacter--santa { left: calc(50% + 240px); animation-delay: -1.5s; }
+
+.headerRudolphNose {
+  animation: headerRudolphNoseGlow 1.6s ease-in-out infinite;
+}
+
+@keyframes headerCharacterBob {
+  0%, 100% { transform: translateY(-50%) rotate(-5deg); }
+  50% { transform: translateY(calc(-50% - 3px)) rotate(5deg); }
+}
+
+@keyframes headerRudolphNoseGlow {
+  0%, 100% { filter: drop-shadow(0 0 1px rgba(255, 60, 60, 0.6)); }
+  50% { filter: drop-shadow(0 0 4px rgba(255, 60, 60, 1)); }
+}
+
+@media (max-width: 1350px) {
+  .headerCharacter { display: none; }
+}
+
 @keyframes headerFlakeFall {
   0% {
     transform: translate(0, -10px) rotate(0deg) scale(var(--headerFlakeScale, 1));
@@ -288,8 +361,15 @@ body.dark[data-bg][data-pastel] .header.homePageHeader::before {
     display: none;
   }
   .headerSnow::before,
-  .headerSnow::after {
+  .headerSnow::after,
+  .headerTreeStar,
+  .headerTreeBall,
+  .headerRudolphNose {
     animation: none;
+  }
+  .headerCharacter {
+    animation: none;
+    transform: translateY(-50%);
   }
 }
 

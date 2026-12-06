@@ -20,14 +20,67 @@ const isNaturalLanguageSearch = (query) =>
 // 겨울 크리스마스 시즌 연출 — 헤더 배너 위로 눈송이·별·오너먼트가 흩날리며 떨어진다.
 // Sidebar.css의 옛 한국관 꽃잎 연출(khPetal)과 같은 방식: Math.random() 대신 인덱스
 // 기반 의사난수로 좌표·타이밍을 고정해 리렌더될 때마다 순간이동하지 않게 한다.
-// kind: 0·1 눈송이, 2 금색 별, 3 빨간 오너먼트, 4 초록 오너먼트.
-const HEADER_SNOW = Array.from({ length: 14 }, (_, i) => ({
-  left: (i * 7.3 + 3) % 100,
+// kind: 0·1 눈송이, 2 금색 별, 3 빨간 오너먼트, 4 초록 오너먼트 — 7개 주기 중
+// 4개를 눈송이로 둬서 눈이 주인공이 되게 한다.
+const HEADER_SNOW = Array.from({ length: 24 }, (_, i) => ({
+  left: (i * 4.3 + 2) % 100,
   delay: (i * 0.71) % 9,
   duration: 8 + ((i * 1.31) % 5),
   scale: 0.6 + ((i * 0.43) % 0.6),
-  kind: i % 5,
+  kind: i % 7 < 4 ? i % 2 : (i % 7) - 2,
 }));
+
+// 로고 양옆에 대칭으로 서는 작은 크리스마스 트리(인라인 SVG). 별·오너먼트는
+// CSS에서 반짝이게 한다.
+const ChristmasTree = ({ side }) => (
+  <svg className={`headerTree headerTree--${side}`} viewBox="0 0 40 52">
+    <path d="M20 6 L31 20 H25 L34 32 H27 L37 45 H3 L13 32 H6 L15 20 H9 Z" fill="#2f7d4a" />
+    <path d="M20 6 L31 20 H25 L34 32 H27 L37 45 H20 Z" fill="#256a3d" />
+    <rect x="17" y="45" width="6" height="6" rx="1" fill="#8a5a3b" />
+    <path className="headerTreeStar" d="M20 0l1.8 4.1 4.4.4-3.3 2.9 1 4.3L20 9.4l-3.9 2.3 1-4.3-3.3-2.9 4.4-.4z" fill="#f2c14e" />
+    <circle className="headerTreeBall" cx="17" cy="17" r="1.8" fill="#e23b45" />
+    <circle className="headerTreeBall" cx="23" cy="27" r="1.8" fill="#f2c14e" />
+    <circle className="headerTreeBall" cx="14" cy="30" r="1.8" fill="#5aa9ff" />
+    <circle className="headerTreeBall" cx="27" cy="39" r="1.8" fill="#e23b45" />
+    <circle className="headerTreeBall" cx="12" cy="41" r="1.8" fill="#f2c14e" />
+    <circle className="headerTreeBall" cx="20" cy="36" r="1.8" fill="#ffffff" />
+  </svg>
+);
+
+// 배너 좌우 빈 공간을 채우는 아기자기한 루돌프·산타 얼굴(인라인 SVG).
+const Rudolph = () => (
+  <svg className="headerCharacter headerCharacter--rudolph" viewBox="0 0 48 48">
+    <path d="M17 15 L13 4 M14 8 L8 6 M15 11 L10 13 M31 15 L35 4 M34 8 L40 6 M33 11 L38 13" stroke="#8a5a3b" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+    <ellipse cx="12" cy="21" rx="5" ry="2.8" transform="rotate(-25 12 21)" fill="#a86f45" />
+    <ellipse cx="36" cy="21" rx="5" ry="2.8" transform="rotate(25 36 21)" fill="#a86f45" />
+    <ellipse cx="24" cy="27" rx="11" ry="12" fill="#b57a4c" />
+    <ellipse cx="24" cy="34" rx="7" ry="5" fill="#ecd0ae" />
+    <circle cx="19.5" cy="25" r="1.8" fill="#2b2b2b" />
+    <circle cx="28.5" cy="25" r="1.8" fill="#2b2b2b" />
+    <circle cx="20.1" cy="24.4" r="0.6" fill="#fff" />
+    <circle cx="29.1" cy="24.4" r="0.6" fill="#fff" />
+    <circle cx="15.5" cy="30" r="2" fill="#f4a6a6" opacity="0.7" />
+    <circle cx="32.5" cy="30" r="2" fill="#f4a6a6" opacity="0.7" />
+    <circle className="headerRudolphNose" cx="24" cy="31" r="3.2" fill="#e23b45" />
+    <path d="M21.5 35.5 Q24 37.5 26.5 35.5" stroke="#6b4428" strokeWidth="1.2" strokeLinecap="round" fill="none" />
+  </svg>
+);
+
+const Santa = () => (
+  <svg className="headerCharacter headerCharacter--santa" viewBox="0 0 48 48">
+    <path d="M12 21 C14 10 22 5 31 7 C37 8 40 13 41 19 L36 17 C34 13 31 12 29 13 L34 21 Z" fill="#d62f3a" />
+    <circle cx="40.5" cy="20" r="3.5" fill="#fff" stroke="#e3e3e3" />
+    <circle cx="23" cy="29" r="9" fill="#f6d2b8" />
+    <rect x="11" y="18.5" width="24" height="6" rx="3" fill="#fff" stroke="#e3e3e3" />
+    <path d="M13 29 C13 41 18 45 23 45 C28 45 33 41 33 29 C30 33 27 34 23 34 C19 34 16 33 13 29 Z" fill="#fff" stroke="#e3e3e3" />
+    <path d="M17 33.5 C19 31.5 22 31.5 23 33.5 C24 31.5 27 31.5 29 33.5 C27 35.5 24 35 23 34 C22 35 19 35.5 17 33.5 Z" fill="#f7f7f7" stroke="#dcdcdc" strokeWidth="0.8" />
+    <circle cx="19.5" cy="27.5" r="1.4" fill="#2b2b2b" />
+    <circle cx="26.5" cy="27.5" r="1.4" fill="#2b2b2b" />
+    <circle cx="17" cy="31" r="1.8" fill="#f4a6a6" opacity="0.7" />
+    <circle cx="29" cy="31" r="1.8" fill="#f4a6a6" opacity="0.7" />
+    <circle cx="23" cy="31" r="1.6" fill="#f0a58a" />
+  </svg>
+);
 
 function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -270,6 +323,10 @@ function Header() {
             }}
           />
         ))}
+        <ChristmasTree side="left" />
+        <ChristmasTree side="right" />
+        <Rudolph />
+        <Santa />
       </div>
 
       {showExpandedNav && (
