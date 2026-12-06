@@ -333,6 +333,97 @@ body.dark[data-bg][data-pastel] .header.homePageHeader::before {
   .headerCharacter { display: none; }
 }
 
+/* 홈·장바구니·룩북 본문(--pageContentW, 가운데 정렬) 좌우 빈 여백에만 눈을 내린다 —
+   상품 이미지 위로는 안 떨어지게 여백 폭만큼의 고정 기둥 두 개로 나눈다.
+   헤더 안에 있지만 position:fixed라 뷰포트 전체 높이를 쓴다. 여백이 너무
+   좁아지는 화면(1500px 이하)에선 숨긴다. */
+.pageSnow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pageSnowGutter {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc((100vw - var(--pageContentW, 1280px)) / 2 - 24px);
+  overflow: hidden;
+}
+
+.pageSnowGutter--left { left: 0; }
+.pageSnowGutter--right { right: 0; }
+
+.pageFlake {
+  z-index: 1;
+  width: 16px;
+  height: 16px;
+  animation-name: pageFlakeFall;
+}
+
+.pageFlake.headerFlake-3,
+.pageFlake.headerFlake-4 {
+  width: 11px;
+  height: 11px;
+}
+
+@keyframes pageFlakeFall {
+  0% {
+    transform: translate(0, -20px) rotate(0deg) scale(var(--headerFlakeScale, 1));
+    opacity: 0;
+  }
+  8% { opacity: 0.85; }
+  30% { transform: translate(14px, 30vh) rotate(70deg) scale(var(--headerFlakeScale, 1)); }
+  65% { transform: translate(-12px, 65vh) rotate(150deg) scale(var(--headerFlakeScale, 1)); }
+  92% { opacity: 0.75; }
+  100% {
+    transform: translate(6px, 100vh) rotate(220deg) scale(var(--headerFlakeScale, 1));
+    opacity: 0;
+  }
+}
+
+/* 엇갈린 바둑판 무늬 — 배경 무늬처럼 흐리게(opacity 0.3), 넉넉한 간격, 움직임
+   없이 정지(눈만 떨어진다). 헤더 배너 아래부터 시작하고, 본문 쪽 가장자리는
+   mask로 서서히 흐려져 상품 영역과 자연스럽게 이어진다. */
+.pagePattern {
+  position: absolute;
+  top: calc(var(--header-h, 100px) + 16px);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  opacity: 0.3;
+}
+
+.pageSnowGutter--left .pagePattern {
+  -webkit-mask-image: linear-gradient(to right, #000 60%, transparent);
+  mask-image: linear-gradient(to right, #000 60%, transparent);
+}
+
+.pageSnowGutter--right .pagePattern {
+  -webkit-mask-image: linear-gradient(to left, #000 60%, transparent);
+  mask-image: linear-gradient(to left, #000 60%, transparent);
+}
+
+.pagePatternRow {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  height: 96px;
+}
+
+.pagePatternIcon {
+  width: 30px;
+  height: 30px;
+}
+
+.pagePatternIcon * {
+  animation: none !important;
+}
+
+@media (max-width: 1500px) {
+  .pageSnow { display: none; }
+}
+
 @keyframes headerFlakeFall {
   0% {
     transform: translate(0, -10px) rotate(0deg) scale(var(--headerFlakeScale, 1));
@@ -370,8 +461,7 @@ body.dark[data-bg][data-pastel] .header.homePageHeader::before {
   .headerCharacter {
     animation: none;
     transform: translateY(-50%);
-  }
-}
+  }}
 
 .logo {
   z-index: 1001;

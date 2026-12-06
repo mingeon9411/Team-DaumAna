@@ -30,10 +30,55 @@ const HEADER_SNOW = Array.from({ length: 24 }, (_, i) => ({
   kind: i % 7 < 4 ? i % 2 : (i % 7) - 2,
 }));
 
+// 홈·장바구니·룩북 본문 좌우 빈 여백에 내리는 눈 — 같은 레시피, 여백 한쪽당 개수.
+const PAGE_SNOW = Array.from({ length: 12 }, (_, i) => ({
+  left: (i * 8.3 + 5) % 100,
+  delay: (i * 1.13) % 12,
+  duration: 12 + ((i * 1.7) % 7),
+  scale: 0.7 + ((i * 0.37) % 0.6),
+  kind: i % 6 < 4 ? i % 2 : (i % 6) - 2,
+}));
+
+const PageSnowGutter = ({ side }) => (
+  <div className={`pageSnowGutter pageSnowGutter--${side}`}>
+    {PAGE_SNOW.map((s, i) => (
+      <span
+        key={i}
+        className={`headerFlake pageFlake headerFlake-${s.kind}`}
+        style={{
+          left: `${side === "left" ? s.left : 100 - s.left}%`,
+          animationDelay: `${s.delay}s`,
+          animationDuration: `${s.duration}s`,
+          "--headerFlakeScale": s.scale,
+        }}
+      />
+    ))}
+    {/* 엇갈린 바둑판 무늬 — 2개·1개 줄을 번갈아 놓으면(space-around) 1개 줄이
+        정확히 위 2개 사이에 와서 반 칸씩 어긋난다. 아이콘은 트리→루돌프→산타 순환. */}
+    <div className="pagePattern">
+      {PATTERN_ROWS.map((icons, r) => (
+        <div key={r} className="pagePatternRow">
+          {icons.map((n) => {
+            const Icon = PATTERN_ICONS[n % 3];
+            return <Icon key={n} className="pagePatternIcon" />;
+          })}
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+// 행마다 아이콘 개수 2·1·2·1… — 각 원소는 순환용 일련번호. 2+1줄 묶음마다
+// 3이 아니라 4씩 건너뛰어, 같은 열에 같은 아이콘만 세로로 늘어서지 않고 섞이게 한다.
+const PATTERN_ROWS = Array.from({ length: 12 }, (_, r) => {
+  const start = Math.floor(r / 2) * 4 + (r % 2) * 2;
+  return r % 2 ? [start] : [start, start + 1];
+});
+
 // 로고 양옆에 대칭으로 서는 작은 크리스마스 트리(인라인 SVG). 별·오너먼트는
 // CSS에서 반짝이게 한다.
-const ChristmasTree = ({ side }) => (
-  <svg className={`headerTree headerTree--${side}`} viewBox="0 0 40 52">
+const ChristmasTree = ({ className }) => (
+  <svg className={className} viewBox="0 0 40 52">
     <path d="M20 6 L31 20 H25 L34 32 H27 L37 45 H3 L13 32 H6 L15 20 H9 Z" fill="#2f7d4a" />
     <path d="M20 6 L31 20 H25 L34 32 H27 L37 45 H20 Z" fill="#256a3d" />
     <rect x="17" y="45" width="6" height="6" rx="1" fill="#8a5a3b" />
@@ -48,8 +93,8 @@ const ChristmasTree = ({ side }) => (
 );
 
 // 배너 좌우 빈 공간을 채우는 아기자기한 루돌프·산타 얼굴(인라인 SVG).
-const Rudolph = () => (
-  <svg className="headerCharacter headerCharacter--rudolph" viewBox="0 0 48 48">
+const Rudolph = ({ className = "headerCharacter headerCharacter--rudolph" }) => (
+  <svg className={className} viewBox="0 0 48 48">
     <path d="M17 15 L13 4 M14 8 L8 6 M15 11 L10 13 M31 15 L35 4 M34 8 L40 6 M33 11 L38 13" stroke="#8a5a3b" strokeWidth="2.2" strokeLinecap="round" fill="none" />
     <ellipse cx="12" cy="21" rx="5" ry="2.8" transform="rotate(-25 12 21)" fill="#a86f45" />
     <ellipse cx="36" cy="21" rx="5" ry="2.8" transform="rotate(25 36 21)" fill="#a86f45" />
@@ -66,8 +111,8 @@ const Rudolph = () => (
   </svg>
 );
 
-const Santa = () => (
-  <svg className="headerCharacter headerCharacter--santa" viewBox="0 0 48 48">
+const Santa = ({ className = "headerCharacter headerCharacter--santa" }) => (
+  <svg className={className} viewBox="0 0 48 48">
     <path d="M12 21 C14 10 22 5 31 7 C37 8 40 13 41 19 L36 17 C34 13 31 12 29 13 L34 21 Z" fill="#d62f3a" />
     <circle cx="40.5" cy="20" r="3.5" fill="#fff" stroke="#e3e3e3" />
     <circle cx="23" cy="29" r="9" fill="#f6d2b8" />
@@ -81,6 +126,8 @@ const Santa = () => (
     <circle cx="23" cy="31" r="1.6" fill="#f0a58a" />
   </svg>
 );
+
+const PATTERN_ICONS = [ChristmasTree, Rudolph, Santa];
 
 function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -323,8 +370,8 @@ function Header() {
             }}
           />
         ))}
-        <ChristmasTree side="left" />
-        <ChristmasTree side="right" />
+        <ChristmasTree className="headerTree headerTree--left" />
+        <ChristmasTree className="headerTree headerTree--right" />
         <Rudolph />
         <Santa />
       </div>
@@ -409,6 +456,19 @@ function Header() {
           recentSearches={recentSearches}
           setRecentSearches={setRecentSearches}
         />
+      )}
+
+      {/* 페이지마다 본문 폭(가운데 정렬 컨테이너)이 달라 여백 폭 계산용으로 넘긴다 —
+          홈 max-w-7xl, 장바구니 .cartInner, 룩북 max-w-5xl. */}
+      {(isHome || isCartPage || isLookbookPage) && (
+        <div
+          className="pageSnow"
+          aria-hidden="true"
+          style={{ "--pageContentW": isHome ? "1280px" : isCartPage ? "1080px" : "1024px" }}
+        >
+          <PageSnowGutter side="left" />
+          <PageSnowGutter side="right" />
+        </div>
       )}
     </header>
   );
