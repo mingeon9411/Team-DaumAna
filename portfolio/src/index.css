@@ -35,8 +35,8 @@
 @theme {
   --color-bg: #f3ecff;
   --color-card: rgba(255, 255, 255, 0.72);
-  --color-ink: #3d3358;
-  --color-muted: #8577a3;
+  --color-ink: #111111;
+  --color-muted: #444444;
   --color-accent: #a184e8;
   --color-accent-soft: #e4ecff;
   --color-line: rgba(161, 132, 232, 0.22);
