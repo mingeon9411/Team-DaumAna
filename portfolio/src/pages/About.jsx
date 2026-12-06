@@ -1,6 +1,25 @@
 import ImageZoomLink from "../components/ImageZoomLink.jsx";
 import canvaIcon from "../assets/icons/canva.png";
 import teamRoles from "../../image/팀원 구성 역할 - 2차.jpg";
+import trafficStats from "../../image/Cloudflare 트래픽 30일.png";
+import ec2Stats from "../../image/AWS EC2 모니터링 6개월.png";
+
+const METRIC_SHOTS = [
+  {
+    src: trafficStats,
+    alt: "Cloudflare 대시보드 최근 30일: 전체 요청 16.97k, 데이터 전송 886.69MB, 5xx 오류 비율 0.00%.",
+    width: 1562,
+    height: 917,
+    caption: "Cloudflare 대시보드 · 2026.11.06–12.06 · 봇 트래픽 포함",
+  },
+  {
+    src: ec2Stats,
+    alt: "AWS CloudWatch EC2 모니터링 6개월: 8월 말 일시적 스파이크 이후 CPU 사용률이 낮게 유지되고 CPU 크레딧 밸런스가 최대치 288을 유지.",
+    width: 1508,
+    height: 486,
+    caption: "AWS CloudWatch · EC2 인스턴스 지표 최근 6개월",
+  },
+];
 
 // shields.io 배지 슬러그 — 루트 README의 Tech Stack 섹션과 동일한 값·구성 사용
 const STACK_GROUPS = [
@@ -76,26 +95,41 @@ const STACK_GROUPS = [
 
 const badgeSrc = (slug) => `https://img.shields.io/badge/${slug}&style=flat-square`;
 
-const STRENGTHS = [
+// 이력서 제출 요구 항목(역할 / 지표 / 문제와 변화 / 기술 선택) 순서 그대로
+const PROLOGUE = [
   {
-    emoji: "🚨",
-    title: "현장형 장애 대응",
-    desc: "쿠팡풀필먼트서비스 CFS 출고 현장에서 관리자 없이 혼자 상온 챔버 마감을 책임지던 날 전산 서버가 마비되었다 — 복구를 기다리는 대신 지금 할 수 있는 일의 우선순위부터 정해 두 번의 마감을 모두 지켰다. 시스템이 멈춰도 현장은 멈추지 않는다는 감각을 개발에도 그대로 적용한다.",
+    title: "01. 팀 구성과 맡은 부분",
+    items: [
+      "1차(2026.05.28–06.11)는 3인 팀 프로젝트였고, 저는 백엔드를 맡아 Django·Oracle로 첫 버전을 만들었습니다.",
+      "팀 프로젝트가 끝난 뒤에는 혼자 2·3차 고도화를 이어 갔습니다. API를 Spring Boot로 옮기고, DB를 MySQL로 바꾸고, 주문·결제·쿠폰과 배포까지 직접 했습니다.",
+    ],
   },
   {
-    emoji: "🔍",
-    title: "근본 원인 분석",
-    desc: "설정 키 하나에 기본값이 없던 것이 원인이 되어, 배포는 성공인데 프로덕션 API 전체가 3시간 9분 동안 502 에러로 중단된 장애 사고를 커밋 로그·코드 diff만으로 원인부터 추적해 해결.",
+    title: "02. 운영 지표",
+    items: [
+      "운영 기간: 2026.05 ~ 현재, jipdaum.life에서 서비스 중",
+      "프론트(Cloudflare): 최근 30일(11.06–12.06) 요청 1.7만 건 중 5xx 서버 오류 0건 (해외 크롤러·스캐너 트래픽 포함)",
+      "API 서버(AWS EC2 micro 1대): 9월 이후 CPU 크레딧을 최대치로 유지하며 안정 운영 (CloudWatch 기준)",
+      "장애 대응: 배포 직후 API 전체가 3시간 9분 동안 502 → 원인 추적·복구 후 설정 폴백과 전역 예외 처리로 재발 방지",
+      "성능: 상품 목록 캐시 미스 534ms → 히트 28ms(관측값), 홈 이미지 199.7MB → 6.1MB",
+    ],
   },
   {
-    emoji: "🛡️",
-    title: "재발 방지 설계",
-    desc: "인증 크래시를 진입점 하나만 막고 끝냈다가 20일 뒤 다른 경로로 재발 — 19개 엔드포인트를 전수 확인한 뒤 전역 처리로 일반화해 같은 유형이 다시 새지 않게 막았다.",
+    title: "03. 찾아낸 문제와 바꾼 것",
+    items: [
+      "결제창을 닫으면 쿠폰만 사라졌습니다. 주문을 만들 때 쿠폰을 먼저 써 버리는 구조였어요. 재고와 쿠폰을 주문 단계에서 예약해 두고, 결제가 끝났을 때만 주문이 완료되도록 바꿨습니다.",
+      "챗봇 답변 하나에 30~60초가 걸렸습니다. 추천할 때마다 상품 상세 조회를 반복하고 있었어요. 검색 결과만으로 답하게 지침을 넣고, 호출 횟수 상한을 4회에서 3회로 줄였습니다.",
+      "인증 오류를 한 곳만 막았더니 20일 뒤 다른 경로에서 다시 터졌습니다. 엔드포인트 19개를 전부 확인한 다음 전역 처리로 바꿨습니다.",
+      "운영 로그에서 스캐너가 /.env, /.git/config를 찾는 걸 봤습니다. 직접 요청해 보고 설정 파일 대신 index.html만 내려간다는 걸 확인했습니다.",
+    ],
   },
   {
-    emoji: "🗄️",
-    title: "DB & 아키텍처",
-    desc: "Django 관리자와 Spring Boot API가 하나의 MySQL DB를 공유하도록 스키마 관리 범위를 정하고 배포했습니다. Oracle → MySQL 전환 과정에서 네이밍·SQL 문법·드라이버 차이를 해결하고, 두 프레임워크의 변경 순서를 맞춰야 하는 제약도 기록했습니다.",
+    title: "04. 기술 선택 이유",
+    items: [
+      "MySQL 하나를 Django와 Spring Boot가 같이 씁니다. 스키마는 Django 마이그레이션만 바꿀 수 있게 하고, Spring은 ddl-auto: none으로 막았습니다. 대신 순서를 지키지 않으면 Spring이 바로 깨지는데, 이 제약은 문서로 남겼습니다.",
+      "재고 예약용 테이블을 따로 만들지 않았습니다. 지금 규모에서는 조건부 UPDATE 한 줄로 초과 판매를 막을 수 있고, PENDING 주문을 그대로 예약 기록으로 쓰면 됩니다.",
+      "Redis에는 폴백을 붙였습니다. 운영 서버에 Redis가 없을 수도 있어서, 캐시가 죽으면 DB를 직접 조회하게 했습니다. Redis를 내린 상태에서 200 응답을 확인한 뒤 배포했습니다.",
+    ],
   },
 ];
 
@@ -110,37 +144,40 @@ export default function About() {
           About
         </h1>
         <p className="mt-2 text-sm font-medium" style={{ color: "var(--color-accent)" }}>
-          쿠팡풀필먼트서비스 CFS 출고 현장 PS(problem solver - 출고 문제 해결 업무) 1년 7개월 → 웹 개발자 전환
+          쿠팡풀필먼트서비스 출고 현장 PS 1년 7개월 → 백엔드 개발자
         </p>
         <p className="mt-5 text-lg leading-relaxed" style={{ color: "var(--color-muted)" }}>
-          WMS 기반 출고 문제 해결을 현장에서 직접 맡으며, 전산 장애가 현장에 미치는 파급을
-          몸으로 겪었습니다. 관리자 없이 혼자 마감을 책임지던 날 전산 서버가 마비되었을 때도
-          복구를 기다리는 대신 지금 할 수 있는 일의 우선순위부터 정해 마감을 지켰던 경험이,
-          지금 "장애가 나면 증상보다 근본 원인을 먼저 찾는" 개발 습관의 출발점입니다.
-          현장에서 전산 데이터 흐름만 보고도 앞으로 생길 문제를 예측하던 습관은 개발에서도
-          그대로 이어집니다 — 커밋 로그와 코드 diff, 작업일지를 근거로 원인을 좁히고,
-          수정한 코드와 검증 결과를 기록하고, 다음 변경에서 확인할 개발·배포 점검 항목으로 정리합니다.
+          현장에서 1년 7개월 동안 출고 문제를 처리했습니다. 전산이 멈추면 현장이 어떻게 무너지는지
+          직접 봤고, 그래서 개발도 "장애가 났을 때 어디서부터 볼 것인가"를 먼저 생각합니다.
+          집다움은 그 기준으로 만들고 운영해 온 가구·인테리어 쇼핑몰입니다.
         </p>
       </section>
 
-      <section className="animate-in card p-10" style={{ animationDelay: `${STEP}ms` }}>
-        <h2 className="text-lg font-semibold">핵심 역량</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          {STRENGTHS.map((s, i) => (
-            <div
-              key={s.title}
-              className="animate-in rounded-2xl p-5"
-              style={{ background: "var(--color-bg)", animationDelay: `${STEP * 2 + i * STEP}ms` }}
-            >
-              <div className="text-2xl">{s.emoji}</div>
-              <p className="mt-2 font-semibold">{s.title}</p>
-              <p className="mt-1 text-sm leading-relaxed" style={{ color: "var(--color-muted)" }}>
-                {s.desc}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
+      {PROLOGUE.map((p, i) => (
+        <section
+          key={p.title}
+          className="animate-in card p-6 sm:p-10"
+          style={{ animationDelay: `${STEP * (i + 1)}ms` }}
+        >
+          <h2 className="text-lg font-semibold">{p.title}</h2>
+          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed" style={{ color: "var(--color-muted)" }}>
+            {p.items.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+          {p.title.startsWith("02") &&
+            METRIC_SHOTS.map((s) => (
+              <figure key={s.src} className="mt-5">
+                <ImageZoomLink href={s.src} target="_blank" rel="noreferrer" aria-label={`${s.caption} 원본 열기`}>
+                  <img src={s.src} alt={s.alt} width={s.width} height={s.height} loading="lazy" className="w-full rounded-2xl" />
+                </ImageZoomLink>
+                <figcaption className="mt-3 text-xs" style={{ color: "var(--color-muted)" }}>
+                  {s.caption}
+                </figcaption>
+              </figure>
+            ))}
+        </section>
+      ))}
 
       <section className="card p-6 sm:p-10" aria-labelledby="team-roles-title">
         <h2 id="team-roles-title" className="text-lg font-semibold">집다움 · 단계별 참여와 역할</h2>
@@ -186,7 +223,7 @@ export default function About() {
 
       <h2
         className="animate-in text-lg font-semibold px-2"
-        style={{ animationDelay: `${STEP * 2 + STRENGTHS.length * STEP}ms` }}
+        style={{ animationDelay: `${STEP * 2 + PROLOGUE.length * STEP}ms` }}
       >
         Stack
       </h2>
@@ -195,7 +232,7 @@ export default function About() {
           <section
             key={g.category}
             className="animate-in card p-6"
-            style={{ animationDelay: `${STEP * 3 + STRENGTHS.length * STEP + i * STEP}ms` }}
+            style={{ animationDelay: `${STEP * 3 + PROLOGUE.length * STEP + i * STEP}ms` }}
           >
             <p className="text-sm font-semibold" style={{ color: "var(--color-muted)" }}>
               {g.category}
