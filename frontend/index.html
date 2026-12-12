@@ -2,6 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- www.jipdaum.life로 들어오면 대표 주소(jipdaum.life)로 즉시 보낸다. Spring CORS 허용
+         목록엔 jipdaum.life만 있어서 www에선 로그인·캡차·장바구니 등 API 호출이 전부 막혔다
+         (소셜 로그인 "보안 인증에 실패했습니다"의 원인). 다른 리소스를 받기 전에 실행되도록 head 맨 앞.
+         ponytail: 클라이언트 리다이렉트 — Cloudflare 대시보드에 www→apex 301 규칙을 만들면 이 줄은 지워도 된다. -->
+    <script>
+      if (location.hostname.indexOf("www.") === 0) {
+        location.replace(location.protocol + "//" + location.hostname.slice(4) + location.pathname + location.search + location.hash);
+      }
+    </script>
     <link rel="icon" type="image/png" href="/favicon-jd.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>집다움 :: "Home, Made Yours"</title>
