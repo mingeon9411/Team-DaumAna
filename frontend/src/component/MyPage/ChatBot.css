@@ -73,19 +73,21 @@ body.dark[data-bg] {
    position:absolute로 붙인다. 예전엔 flex row-reverse로 패널을 나란히 배치했는데,
    루트 자체가 화면 오른쪽 6% 지점에 앵커되다 보니 패널(336px)까지 더한 너비가
    뷰포트를 넘어가 패널이 화면 밖으로 잘려 보이는 문제가 있었다.
-   위치는 왼쪽 세로 독(Sidebar.jsx .sidebarRail, left:20px)과 같은 x축에 맞춰
-   왼쪽 하단에 둔다 — 독은 세로 중앙에 떠 있어서 화면 하단은 항상 비어 있다.
+   위치는 오른쪽 하단 — 뷰포트 끝이 아니라 상품 목록(max-w-7xl=1280px) 오른쪽 끝에서
+   14px 옆에 붙인다. "최근 본 상품" 독(RecentlyViewedSidebar.css .recentDock)과 같은
+   공식이고, 독과 왼쪽 변이 같은 세로줄에 맞는다. 화면이 좁아 자리가 없으면 20px 하한.
    데스크탑에서 패널은 어차피 뷰포트 정중앙 고정(아래 901px 미디어쿼리)이라
    FAB 위치를 옮겨도 패널 위치엔 영향이 없다. */
 .chatBotRoot {
   position: fixed;
   top: auto;
   bottom: 20px;
-  left: 20px;
+  --fabSize: 60px;
+  right: max(20px, max(32px, (100vw - 1280px) / 2) - var(--fabSize) - 14px);
   transform: none;
   z-index: 900;
-  width: 60px;
-  height: 60px;
+  width: var(--fabSize);
+  height: var(--fabSize);
   user-select: none;
 }
 
@@ -1244,16 +1246,16 @@ body.dark[data-bg="pastel"] .chatBotPanel {
   .chatBotRoot {
     top: auto !important;
     bottom: 24px !important;
-    left: 20px !important;
-    right: auto !important;
+    left: auto !important;
+    right: 20px !important;
     transform: none !important;
   }
   /* 모바일은 옆 공간이 좁으니 좌우 대신 FAB 바로 위로 연다 */
   .chatBotPanel,
   .chatBotPanelWithSide {
     top: auto !important;
-    left: 0;
-    right: auto;
+    left: auto;
+    right: 0;
     bottom: calc(100% + 14px);
     margin-top: 0;
     width: calc(100vw - 40px);
@@ -1287,5 +1289,241 @@ body.dark[data-bg="pastel"] .chatBotPanel {
   .chatBotPanelWithSide {
     max-height: min(520px, 65vh);
     max-height: min(520px, 65dvh);
+  }
+}
+
+/* ── 크리스마스 시즌(2026년 동안만, ChatBot.jsx의 IS_XMAS_SEASON_2026) ──
+   홈 액자(사탕지팡이+하늘색)와 겹치지 않게 "상록수 리스" 콘셉트로 따로 디자인했다.
+   테두리: 짙은 상록 초록 위에 빨간 리본이 사선으로 돌돌 감긴 모양 + 안쪽 금색 라인.
+   배경: 서리 낀 민트 그린 + ❄ 눈송이 + 헤더 아래 매달린 오너먼트 + 맨 위 별 + 바닥 소나무 숲.
+   background는 파스텔 설정 규칙(body[data-bg] .chatBotPanel)보다 우선해야 해서 !important. */
+.chatBotPanel.chatBotXmas,
+.chatBotFab.chatBotFabXmas {
+  --xmasRibbon: repeating-linear-gradient(
+    -45deg,
+    #1f5c3d 0 12px,
+    #8e1620 12px 13px,  /* 리본 그림자 쪽 가장자리 */
+    #d62f3a 13px 17px,
+    #ff8a8a 17px 18px,  /* 리본 하이라이트 — 감긴 입체감 */
+    #d62f3a 18px 20px,
+    #8e1620 20px 21px,
+    #1f5c3d 21px 30px
+  );
+}
+.chatBotPanel.chatBotXmas {
+  border: 8px solid transparent;
+  background:
+    linear-gradient(180deg, #e3f1e9 0%, #d0e7da 55%, #f2f9f5 100%) padding-box,
+    var(--xmasRibbon) border-box !important;
+  box-shadow: inset 0 0 0 2px #d9b45a, 0 20px 52px rgba(20, 60, 40, 0.35);
+}
+body.dark .chatBotPanel.chatBotXmas {
+  background:
+    linear-gradient(180deg, #0f2a21 0%, #17392d 60%, #1d4536 100%) padding-box,
+    var(--xmasRibbon) border-box !important;
+}
+
+.chatBotXmas .chatBotMain {
+  position: relative;
+  overflow: hidden;
+  background: transparent;
+}
+
+.chatBotXmasScene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* 헤더 윗변 가운데 반짝이는 금별 */
+.chatBotXmasStar {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 24px;
+  line-height: 1;
+  color: #f2c14e;
+  text-shadow: 0 0 8px rgba(242, 193, 78, 0.8);
+  animation: chatBotXmasTwinkle 2.6s ease-in-out infinite;
+}
+@keyframes chatBotXmasTwinkle {
+  0%, 100% { opacity: 1; transform: translateX(-50%) scale(1); }
+  50% { opacity: 0.6; transform: translateX(-50%) scale(0.85); }
+}
+
+/* 헤더 아래 길이가 제각각인 금실에 매달린 오너먼트 — 실 끝을 축으로 살랑 흔들린다 */
+.chatBotXmasOrnaments {
+  position: absolute;
+  top: 78px;
+  left: 28px;
+  right: 28px;
+  display: flex;
+  justify-content: space-between;
+}
+.chatBotXmasOrnaments span {
+  position: relative;
+  width: 1px;
+  height: var(--len);
+  background: rgba(217, 180, 90, 0.9);
+  transform-origin: top center;
+  animation: chatBotXmasSwing 3.2s ease-in-out infinite alternate;
+}
+.chatBotXmasOrnaments span:nth-child(even) { animation-delay: -1.6s; }
+.chatBotXmasOrnaments span::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: -6px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 1.5px, var(--ball, #d62f3a) 3px, rgba(0, 0, 0, 0.35) 140%);
+}
+.chatBotXmasOrnaments span:nth-child(4n + 2) { --ball: #f2c14e; }
+.chatBotXmasOrnaments span:nth-child(4n + 3) { --ball: #2e9e55; }
+.chatBotXmasOrnaments span:nth-child(4n) { --ball: #c9d3dc; }
+@keyframes chatBotXmasSwing {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(6deg); }
+}
+
+/* ❄ 모양 눈송이가 하나씩 빙글 돌며 비스듬히 내린다 */
+.chatBotXmasFlake {
+  position: absolute;
+  top: -24px;
+  color: #ffffff;
+  text-shadow: 0 0 3px rgba(40, 100, 70, 0.45);
+  animation-name: chatBotXmasFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes chatBotXmasFall {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); }
+  to { transform: translate3d(40px, 740px, 0) rotate(360deg); }
+}
+
+/* 바닥 소나무 숲 실루엣 + 눈 쌓인 땅 */
+.chatBotXmasForest {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 110px;
+}
+body.dark .chatBotXmasForest { opacity: 0.85; }
+
+/* 플로팅 버튼 — 패널과 같은 리본 테두리 + 민트 배경 + 트리 아이콘(별이 반짝임) */
+.chatBotFab.chatBotFabXmas {
+  border: 4px solid transparent;
+  background:
+    linear-gradient(#eef7f1, #eef7f1) padding-box,
+    var(--xmasRibbon) border-box;
+  background-size: 100% 100%;
+  animation: fabFloat 3.2s ease-in-out infinite;
+}
+.chatBotFabWrap:has(.chatBotFabXmas)::before {
+  background: radial-gradient(circle, rgba(214, 47, 58, 0.45), transparent 70%);
+}
+/* 라벨 가독성을 위해 시즌 동안 버튼(과 그 앵커인 루트)을 60px → 92px로 키운다 */
+.chatBotRoot:has(.chatBotFabXmas) {
+  --fabSize: 92px;
+}
+.chatBotFab.chatBotFabXmas {
+  width: 92px;
+  height: 92px;
+  flex-direction: column;
+  gap: 3px;
+}
+.chatBotFabRobot {
+  width: 50px;
+  height: 50px;
+  margin-top: -4px;
+  /* 버튼 안에서 고개를 갸웃·통통 뛰며 여기저기 돌아다니는 모션 */
+  animation: chatBotFabRobotMove 4.2s ease-in-out infinite;
+}
+@keyframes chatBotFabRobotMove {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  12% { transform: translate(-4px, -2px) rotate(-10deg); }
+  24% { transform: translate(-5px, 1px) rotate(-4deg); }
+  36% { transform: translate(0, -6px) rotate(0deg); }   /* 통 */
+  44% { transform: translate(0, 0) rotate(0deg); }
+  56% { transform: translate(4px, -2px) rotate(10deg); }
+  68% { transform: translate(5px, 1px) rotate(4deg); }
+  80% { transform: translate(0, -5px) rotate(-3deg); }  /* 통 */
+  90% { transform: translate(0, 0) rotate(0deg); }
+}
+.chatBotFabLabel {
+  font-family: "GmarketSans", "Noto Sans KR", "Pretendard", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #1f5c3d;
+  white-space: nowrap;
+}
+/* 로봇 눈 깜빡임 */
+.chatBotFabEyes {
+  transform-origin: 12px 15.2px;
+  animation: chatBotFabBlink 4s ease-in-out infinite;
+}
+@keyframes chatBotFabBlink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+
+/* 프로필(헤더·말풍선 아바타)을 CSS로 그린 산타 얼굴로 교체 — 위에 쓴 레이어가 위에 그려진다.
+   크기는 전부 %라 44px(헤더)·32px(말풍선) 아바타 둘 다 같은 비율로 맞는다. */
+.chatBotXmas .chatBotAvatarImg,
+.chatBotXmas .chatMsgAvatarImg {
+  display: none;
+}
+.chatBotXmas .chatBotAvatar,
+.chatBotXmas .chatMsgAvatar {
+  position: relative;
+  background:
+    radial-gradient(circle at 39% 55%, #2b2b2b 0 4.5%, transparent 5.5%),            /* 눈 */
+    radial-gradient(circle at 61% 55%, #2b2b2b 0 4.5%, transparent 5.5%),
+    radial-gradient(circle at 50% 64%, #f0a58a 0 6%, transparent 7%),                 /* 코 */
+    radial-gradient(ellipse 11% 6% at 42% 72%, #ffffff 95%, transparent 100%),        /* 콧수염 */
+    radial-gradient(ellipse 11% 6% at 58% 72%, #ffffff 95%, transparent 100%),
+    radial-gradient(circle at 30% 64%, rgba(244, 166, 166, 0.8) 0 6%, transparent 7%), /* 볼 */
+    radial-gradient(circle at 70% 64%, rgba(244, 166, 166, 0.8) 0 6%, transparent 7%),
+    radial-gradient(ellipse 46% 40% at 50% 96%, #ffffff 97%, transparent 100%),       /* 수염 */
+    radial-gradient(ellipse 30% 28% at 50% 60%, #f6d2b8 97%, transparent 100%),       /* 얼굴 */
+    radial-gradient(ellipse 42% 9% at 50% 38%, #ffffff 95%, transparent 100%),        /* 모자 털 */
+    linear-gradient(180deg, #d62f3a 0 40%, transparent 40%),                           /* 모자 */
+    #e8f3ec;
+  box-shadow: 0 0 0 2px #fffaf3, 0 0 0 3px #d62f3a;
+}
+/* 모자 끝 방울 */
+.chatBotXmas .chatBotAvatar::after,
+.chatBotXmas .chatMsgAvatar::after {
+  content: "";
+  position: absolute;
+  top: -4%;
+  right: 4%;
+  width: 24%;
+  height: 24%;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.chatBotXmas .chatBotHeader,
+.chatBotXmas .chatBotMessages,
+.chatBotXmas .chatBotInput {
+  position: relative;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chatBotXmasStar,
+  .chatBotFabEyes,
+  .chatBotFabRobot,
+  .chatBotXmasOrnaments span,
+  .chatBotXmasFlake {
+    animation: none;
   }
 }

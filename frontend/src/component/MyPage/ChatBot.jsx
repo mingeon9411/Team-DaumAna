@@ -9,7 +9,7 @@ import "./ChatBot.css";
 import { sendChatMessage, createOrder, readyPayment, verifyPayment, registerUser, loginUser, checkNicknameAPI, requestSocialCaptchaTicket, withdrawUser, getProductDetail } from "../../api";
 import { useAuthModal } from "../../context/AuthModalContext";
 import { NAV_FLAGS } from "../../utils/navFlags";
-import { PRODUCTS } from "../Home/Home";
+import { PRODUCTS, IS_XMAS_SEASON_2026 } from "../Home/Home";
 import { TERMS_OF_SERVICE, PRIVACY_POLICY } from "../../data/legalContent";
 import { SECURITY_QUESTIONS } from "../../data/securityQuestions";
 import JDLogo from "../../assets/J.D 로고.svg";
@@ -36,6 +36,29 @@ const WITHDRAW_KEYWORDS = /회원탈퇴|탈퇴할래|탈퇴하고\s?싶|탈퇴�
 const chatMemory = { messages: null };
 function clearChatMemory() {
   chatMemory.messages = null;
+}
+
+// 크리스마스 배경 장식 — 렌더마다 랜덤이면 깜빡이므로 고정값으로 흩뿌린다.
+const XMAS_ORNAMENT_LENGTHS = [18, 34, 12, 28, 40, 16, 30, 22];
+const XMAS_FLAKES = Array.from({ length: 14 }, (_, i) => ({
+  left: `${(i * 37 + 5) % 100}%`,
+  fontSize: `${10 + ((i * 7) % 10)}px`,
+  animationDuration: `${8 + ((i * 5) % 7)}s`,
+  animationDelay: `-${(i * 1.3).toFixed(1)}s`,
+}));
+// [x, 높이, 폭, 뒷줄 여부] — 뒷줄(연한 색)을 먼저 그려 앞줄이 겹쳐 보이게
+const XMAS_PINES = [
+  [45, 58, 40, 1], [140, 66, 44, 1], [255, 54, 38, 1], [365, 68, 46, 1], [470, 60, 40, 1],
+  [12, 78, 50], [92, 70, 46], [200, 84, 52], [318, 74, 48], [418, 86, 54], [495, 72, 46],
+];
+// 3단 가지 모양 소나무 polygon 좌표 (바닥 y=90)
+function pinePoints(x, h, w) {
+  const t = 90 - h, hw = w / 2;
+  return [
+    [x, t], [x + hw * 0.55, t + h * 0.38], [x + hw * 0.3, t + h * 0.38], [x + hw * 0.8, t + h * 0.72],
+    [x + hw * 0.5, t + h * 0.72], [x + hw, 90], [x - hw, 90], [x - hw * 0.5, t + h * 0.72],
+    [x - hw * 0.8, t + h * 0.72], [x - hw * 0.3, t + h * 0.38], [x - hw * 0.55, t + h * 0.38],
+  ].map((p) => p.join(",")).join(" ");
 }
 
 const QUICK_REPLIES = ["배송 조회", "반품·교환 안내", "회원 등급 혜택", "매장 위치 안내"];
@@ -905,8 +928,29 @@ function ChatBot({
       onWheel={(e) => e.stopPropagation()}
     >
       {/* 채팅 패널 */}
-      <div className={"chatBotPanel" + (open ? " chatBotPanelOpen" : "") + ((panel || buyItem || showSignup || showWithdraw) ? " chatBotPanelWithSide" : "")}>
+      <div className={"chatBotPanel" + (IS_XMAS_SEASON_2026 ? " chatBotXmas" : "") + (open ? " chatBotPanelOpen" : "") + ((panel || buyItem || showSignup || showWithdraw) ? " chatBotPanelWithSide" : "")}>
         <div className="chatBotMain">
+          {/* 크리스마스 배경(2026년 동안만) — 별·오너먼트·눈송이·숲 실루엣 (ChatBot.css .chatBotXmas*) */}
+          {IS_XMAS_SEASON_2026 && (
+            <div className="chatBotXmasScene" aria-hidden="true">
+              <span className="chatBotXmasStar">★</span>
+              <div className="chatBotXmasOrnaments">
+                {XMAS_ORNAMENT_LENGTHS.map((len, i) => <span key={i} style={{ "--len": `${len}px` }} />)}
+              </div>
+              {XMAS_FLAKES.map((f, i) => (
+                <span key={i} className="chatBotXmasFlake" style={f}>{i % 2 ? "❅" : "❆"}</span>
+              ))}
+              <svg className="chatBotXmasForest" viewBox="0 0 500 90" preserveAspectRatio="xMidYMax slice">
+                {XMAS_PINES.map(([x, h, w, back], i) => (
+                  <g key={i} fill={back ? "#7fb89a" : "#2f7a52"}>
+                    <polygon points={pinePoints(x, h, w)} />
+                    <polygon points={`${x},${90 - h} ${x + w * 0.15},${90 - h * 0.8} ${x - w * 0.15},${90 - h * 0.8}`} fill="#ffffff" />
+                  </g>
+                ))}
+                <path d="M0 84 Q60 76 125 83 T250 82 T375 84 T500 80 V90 H0 Z" fill="#ffffff" />
+              </svg>
+            </div>
+          )}
           <div className="chatBotHeader">
             <div className="chatBotAvatar">
               <img
@@ -1074,10 +1118,34 @@ function ChatBot({
       <div className={"chatBotFabWrap" + (open ? " chatBotFabWrapHidden" : "")}>
         <button
           type="button"
-          className="chatBotFab"
+          className={"chatBotFab" + (IS_XMAS_SEASON_2026 ? " chatBotFabXmas" : "")}
           onClick={() => setOpen((v) => !v)}
           aria-label="AI 채팅 열기"
         >
+          {IS_XMAS_SEASON_2026 ? (
+            /* 크리스마스 시즌 — 별 달린 트리 + 오너먼트, 챗봇인 걸 알 수 있게 아래 라벨 */
+            <>
+            {/* 산타 모자 쓴 AI 로봇 */}
+            <svg className="chatBotFabIcon chatBotFabRobot" viewBox="0 0 24 24">
+              {/* 귀(안테나 볼트) */}
+              <rect x="2.6" y="13.6" width="1.9" height="4.2" rx="0.9" fill="#d62f3a" />
+              <rect x="19.5" y="13.6" width="1.9" height="4.2" rx="0.9" fill="#d62f3a" />
+              {/* 머리 + 얼굴 화면 */}
+              <rect x="4.5" y="10" width="15" height="11.4" rx="3.6" fill="#f7faf8" stroke="#1f5c3d" strokeWidth="1" />
+              <rect x="6.6" y="12.3" width="10.8" height="6.8" rx="2.3" fill="#1f3d33" />
+              <g className="chatBotFabEyes">
+                <circle cx="9.8" cy="15.2" r="1.25" fill="#7ef0b4" />
+                <circle cx="14.2" cy="15.2" r="1.25" fill="#7ef0b4" />
+              </g>
+              <path d="M10.6 17.3 Q12 18.3 13.4 17.3" stroke="#7ef0b4" strokeWidth="0.8" strokeLinecap="round" fill="none" />
+              {/* 산타 모자 */}
+              <path d="M6 10.4 C7.5 5 11 2.6 15.5 3 C18 3.3 19.6 5 20.2 7.2 L17.6 7 C17 5.9 16 5.5 15 5.8 L18 10.4 Z" fill="#d62f3a" />
+              <rect x="5" y="9" width="14" height="2.5" rx="1.25" fill="#ffffff" stroke="#e3e3e3" strokeWidth="0.4" />
+              <circle cx="20.3" cy="7.6" r="1.7" fill="#ffffff" stroke="#e3e3e3" strokeWidth="0.4" />
+            </svg>
+            <span className="chatBotFabLabel">집다움 챗봇</span>
+            </>
+          ) : (
           <svg className="chatBotFabIcon" viewBox="0 0 24 24" fill="none">
             <defs>
               <linearGradient id="chatBotFabGrad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
@@ -1089,6 +1157,7 @@ function ChatBot({
             <path d="M9 9.5h6M9 12.5h4" stroke="#2e2f31" strokeWidth="1.4" strokeLinecap="round" />
             <path d="M18.5 3.2l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z" fill="#f4f5f6" />
           </svg>
+          )}
         </button>
       </div>
     </div>

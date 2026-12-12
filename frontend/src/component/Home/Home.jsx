@@ -544,7 +544,7 @@ function XmasFrame({ children }) {
 
 // 2027-01-01 00:00(KST)부터는 자동으로 원래 디자인(액자 없음 + 헤어라인)으로 돌아간다 —
 // 연말에 따로 코드를 되돌리러 올 필요가 없게. 페이지를 연 시점 기준으로 한 번만 판정한다.
-const IS_XMAS_SEASON_2026 = Date.now() < Date.parse("2027-01-01T00:00:00+09:00");
+export const IS_XMAS_SEASON_2026 = Date.now() < Date.parse("2027-01-01T00:00:00+09:00");
 
 function SeasonalXmasFrame({ children }) {
   return IS_XMAS_SEASON_2026 ? <XmasFrame>{children}</XmasFrame> : children;

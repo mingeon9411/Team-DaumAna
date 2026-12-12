@@ -3,6 +3,7 @@
    것 — 카드(.loginBox/.registerBox) 자체는 그대로 재사용하므로 이 파일은
    "전면 페이지 배경 + 가운데 정렬" 역할만 담당한다. */
 .authPage {
+  position: relative; /* AuthSnow 눈 레이어의 기준 */
   width: 100vw;
   height: 100vh;
   flex-shrink: 0;

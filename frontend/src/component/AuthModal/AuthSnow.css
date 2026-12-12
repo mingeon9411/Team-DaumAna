@@ -1,0 +1,236 @@
+/* 눈 내리는 배경 — 흰 배경에서도 보이게 옅은 하늘색 눈송이. 타일(먼 눈 220px / 가까운 눈
+   300px)에 점을 흩뿌려 반복시키고, 레이어를 정확히 타일 한 칸만큼 옮겼다 되돌려 이음매
+   없이 무한히 내리게 한다(Home.css .xmasSnow와 같은 원리). transform만 써서 가볍다. */
+.authSnow {
+  /* fixed — 회원가입처럼 카드가 화면보다 길어 페이지가 스크롤될 때도 눈·트리가
+     화면에 고정돼 있게(absolute면 같이 밀려 올라가 아래에 흰 띠가 생겼다). */
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 카드 등 실제 콘텐츠는 눈 위로 */
+.authSnow ~ * {
+  position: relative;
+  z-index: 1;
+}
+
+.authSnow::before,
+.authSnow::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  will-change: transform;
+}
+
+/* 먼 눈 — 작고 느리게 */
+.authSnow::before {
+  top: -220px;
+  background-image:
+    radial-gradient(circle at 20px 30px, #b7d3ef 0 2px, transparent 2.5px),
+    radial-gradient(circle at 80px 120px, #c9def3 0 2.5px, transparent 3px),
+    radial-gradient(circle at 140px 60px, #b7d3ef 0 2px, transparent 2.5px),
+    radial-gradient(circle at 190px 170px, #c9def3 0 2.5px, transparent 3px),
+    radial-gradient(circle at 50px 195px, #b7d3ef 0 2px, transparent 2.5px),
+    radial-gradient(circle at 120px 205px, #c9def3 0 2px, transparent 2.5px);
+  background-size: 220px 220px;
+  opacity: 0.8;
+  animation: authSnowFar 15s linear infinite;
+}
+
+/* 가까운 눈 — 크고 빠르게, 옆으로 흩날리며 */
+.authSnow::after {
+  top: -300px;
+  left: -300px;
+  background-image:
+    radial-gradient(circle at 40px 60px, #a3c4e6 0 3.5px, transparent 4px),
+    radial-gradient(circle at 160px 190px, #b7d3ef 0 3px, transparent 3.5px),
+    radial-gradient(circle at 250px 90px, #a3c4e6 0 3.5px, transparent 4px),
+    radial-gradient(circle at 100px 260px, #b7d3ef 0 3px, transparent 3.5px);
+  background-size: 300px 300px;
+  animation: authSnowNear 9s linear infinite;
+}
+
+@keyframes authSnowFar {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, 220px, 0); }
+}
+@keyframes authSnowNear {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(300px, 300px, 0); }
+}
+
+/* 바닥에 쌓인 눈 + 트리 (AuthSnow.jsx의 SVG) — 내리는 눈보다 앞 */
+.authSnowGround {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  /* viewBox(1200x170)를 slice로 채우므로, 높이를 고정하면 넓은 화면에서 위쪽이 잘려
+     트리 꼭대기 별이 사라졌다 — 폭에 비례해 높이도 늘려 위가 잘리지 않게 한다. */
+  height: max(170px, calc(100vw * 170 / 1200));
+  z-index: 1;
+}
+
+/* 로그인·회원가입·찾기·이메일 인증 카드 테두리를 챗봇 창(ChatBot.css .chatBotXmas)과 같은
+   "초록 + 빨간 리본이 돌돌 감긴" 크리스마스 테두리로. AuthSnow가 시즌에만 렌더되므로
+   형제 선택자로 걸면 시즌이 끝나면 저절로 원래 테두리로 돌아간다. 배경 톤 설정별 규칙
+   (body[data-bg] .loginBox 등)보다 우선해야 해서 !important. */
+.authSnow ~ * .loginBox,
+.authSnow ~ .evBox {
+  --xmasRibbon: repeating-linear-gradient(
+    -45deg,
+    #1f5c3d 0 12px,
+    #8e1620 12px 13px,
+    #d62f3a 13px 17px,
+    #ff8a8a 17px 18px,
+    #d62f3a 18px 20px,
+    #8e1620 20px 21px,
+    #1f5c3d 21px 30px
+  );
+  border: 8px solid transparent !important;
+  background:
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    var(--xmasRibbon) border-box !important;
+  background-size: 100% 100% !important;
+  box-shadow: inset 0 0 0 2px #d9b45a, 0 24px 60px rgba(20, 60, 40, 0.22) !important;
+}
+/* SNS 로그인 버튼 3종도 같은 리본 테두리 (--xmasRibbon은 위 .loginBox에서 상속) */
+.authSnow ~ * .loginBox .snsLogin button {
+  border-width: 4px;
+}
+.authSnow ~ * .loginBox .kakaoBtn {
+  background: linear-gradient(#FEE500, #FEE500) padding-box, var(--xmasRibbon) border-box;
+}
+.authSnow ~ * .loginBox .naverBtn {
+  background: linear-gradient(#03C75A, #03C75A) padding-box, var(--xmasRibbon) border-box;
+}
+.authSnow ~ * .loginBox .googleBtn {
+  background: linear-gradient(#ffffff, #ffffff) padding-box, var(--xmasRibbon) border-box;
+}
+/* 메인 제출 버튼(로그인/회원가입/인증 코드 받기 등)도 같은 리본 테두리 */
+.authSnow ~ * .loginBox .loginForm button[type="submit"] {
+  border-width: 4px;
+  background: linear-gradient(#913a22, #913a22) padding-box, var(--xmasRibbon) border-box;
+}
+/* 회원가입 버튼들(중복확인·약관 보기·회원가입) — 상록 초록 + 리본 테두리.
+   안쪽 초록은 테두리 바탕 초록(#1f5c3d)보다 밝게 해서 테두리와 구분되게 했다. */
+.authSnow ~ * .loginBox .registerForm button:not(.identityVerifyBtn):not(.linkBtn) {
+  border: 4px solid transparent;
+  background: linear-gradient(180deg, #3a9463, #2a7a4f) padding-box, var(--xmasRibbon) border-box;
+  color: #ffffff;
+}
+/* 본인 인증 버튼(회원가입 .registerForm) — 원래 투명 배경이라 카드 안쪽 색으로 채운다 */
+.authSnow ~ * .loginBox .registerForm .identityVerifyBtn {
+  border: 4px solid transparent;
+  background: linear-gradient(#ffffff, #ffffff) padding-box, var(--xmasRibbon) border-box;
+}
+body.dark .authSnow ~ * .loginBox .registerForm .identityVerifyBtn {
+  background: linear-gradient(#0b1430, #0b1430) padding-box, var(--xmasRibbon) border-box;
+}
+
+body.dark .authSnow ~ * .loginBox,
+body.dark .authSnow ~ .evBox {
+  background:
+    linear-gradient(#0b1430, #0b1430) padding-box,
+    var(--xmasRibbon) border-box !important;
+}
+
+/* 챗봇 버튼 로봇(ChatBot.css chatBotFabRobotMove)처럼 갸웃갸웃 좌우로 옮겨 다니며 통통 뛴다.
+   이동 값은 트리 SVG 좌표 단위라 트리 크기(scale)에 비례해서 움직인다. */
+.authTree {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: authTreeMove 4.2s ease-in-out infinite;
+}
+@keyframes authTreeMove {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  12% { transform: translate(-6px, -2px) rotate(-8deg); }
+  24% { transform: translate(-8px, 0) rotate(-3deg); }
+  36% { transform: translate(0, -12px) rotate(0deg); }   /* 통 */
+  44% { transform: translate(0, 0) scale(1.06, 0.94); }   /* 착지할 때 살짝 찌그러짐 */
+  56% { transform: translate(6px, -2px) rotate(8deg); }
+  68% { transform: translate(8px, 0) rotate(3deg); }
+  80% { transform: translate(0, -10px) rotate(-2deg); }  /* 통 */
+  88% { transform: translate(0, 0) scale(1.05, 0.95); }
+}
+
+.authTreeStar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: authTreeStarTwinkle 2.2s ease-in-out infinite;
+}
+@keyframes authTreeStarTwinkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.8); }
+}
+
+/* 루돌프 썰매 — 화면 중간 높이를 오른쪽 밖 → 왼쪽 밖으로 약 11초에 가로지르고,
+   나머지 시간은 화면 밖에서 쉬었다가 다시 온다. */
+.authSleigh {
+  position: absolute;
+  top: 38%;
+  left: 100%;
+  width: 300px;
+  height: 116px;
+  z-index: 1;
+  animation: authSleighFly 16s linear infinite;
+}
+@keyframes authSleighFly {
+  0% { left: 100%; }
+  70%, 100% { left: -310px; }
+}
+/* 루돌프 다리 — 앞다리·뒷다리가 엇갈려 달리는 동작 */
+.authDeerLegs {
+  transform-box: fill-box;
+  animation: authDeerGallop 0.5s ease-in-out infinite alternate;
+}
+.authDeerLegs--front { transform-origin: 100% 0%; }
+.authDeerLegs--back { transform-origin: 0% 0%; animation-delay: -0.25s; }
+@keyframes authDeerGallop {
+  from { transform: rotate(-14deg); }
+  to { transform: rotate(14deg); }
+}
+/* 산타 손 흔들기 */
+.authSantaArm {
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+  animation: authSantaWave 0.8s ease-in-out infinite alternate;
+}
+@keyframes authSantaWave {
+  from { transform: rotate(-12deg); }
+  to { transform: rotate(10deg); }
+}
+/* 하늘을 달리는 듯 위아래로 출렁 */
+.authSleighBob {
+  animation: authSleighBob 1.2s ease-in-out infinite alternate;
+}
+@keyframes authSleighBob {
+  from { transform: translateY(-4px) rotate(-2deg); }
+  to { transform: translateY(4px) rotate(2deg); }
+}
+.authRudolphNose {
+  animation: authRudolphGlow 1s ease-in-out infinite alternate;
+}
+@keyframes authRudolphGlow {
+  from { filter: drop-shadow(0 0 1px #ff6b6b); }
+  to { filter: drop-shadow(0 0 5px #ff3b3b); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .authSnow::before,
+  .authSnow::after,
+  .authTree,
+  .authTreeStar,
+  .authSleigh,
+  .authSleighBob,
+  .authDeerLegs,
+  .authSantaArm,
+  .authRudolphNose {
+    animation: none;
+  }
+}

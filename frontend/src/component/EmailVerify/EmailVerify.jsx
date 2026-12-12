@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { sendEmailOTP, verifyEmailOTP, updateSecurityQa } from '../../api';
 import { useAuthModal } from '../../context/AuthModalContext';
 import { SECURITY_QUESTIONS } from '../../data/securityQuestions';
+import AuthSnow from '../AuthModal/AuthSnow';
 import './EmailVerify.css';
 
 function EmailVerify() {
@@ -156,6 +157,7 @@ function EmailVerify() {
 
     return (
         <div className="evWrap" data-hsnap>
+            <AuthSnow />
             <div className="evBox">
                 <div className="evIcon">✉</div>
                 <h2 className="evTitle">이메일 인증</h2>

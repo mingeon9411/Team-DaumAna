@@ -336,7 +336,7 @@ function MyPage() {
 
         <HomeHeroBanner
           videoSrc="/videos/uhdfps.mp4"
-          videoCaption="추석 맞이 전 상품 최대 30% 할인"
+          videoCaption="크리스마스 맞이 전 상품 최대 30% 할인"
           promoCards={MY_PAGE_PROMO_CARDS}
         />
 

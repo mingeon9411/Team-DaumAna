@@ -1,6 +1,7 @@
 import { useLocation } from "react-router-dom";
 import Login from "../Login/Login";
 import Register from "../Register/Register";
+import AuthSnow from "./AuthSnow";
 import "./AuthPage.css";
 
 // 로그인/회원가입을 모달 대신 /login, /register 독립 페이지로 띄운다.
@@ -13,6 +14,7 @@ function AuthPage() {
 
   return (
     <div className="authPage metallicSilver" data-hsnap data-lenis-prevent>
+      <AuthSnow />
       <div className="authPagePanel">
         {isRegister ? <Register /> : <Login />}
       </div>
