@@ -16,14 +16,15 @@ import Lenis from "lenis";
 // 애니메이션을 처음부터 다시 시작해서(ease-out이라 시작 속도가 가장 빠름) 휠을 연달아
 // 굴리면 속도가 매번 툭툭 튀었다. lerp는 매 프레임 "남은 거리의 일정 비율"만큼 목표를
 // 따라가서(Lenis 내부적으로 프레임레이트 독립 감쇠), 목표가 계속 바뀌어도 속도가 연속적이다.
-// 0.07은 기본값(0.1)보다 조금 더 길게 미끄러지는 값 — 작을수록 더 느긋하고 묵직해진다.
+// 예전 0.07은 너무 묵직해서 휠 입력보다 화면이 한참 늦게 따라와 끊기는 느낌이 났다 —
+// 0.14로 반응을 빠르게 하고 wheelMultiplier로 틱당 이동량도 키웠다. 작을수록 느긋/묵직, 클수록 즉각적.
 export function useNestedLenis(ref, { enabled = true } = {}) {
   useEffect(() => {
     if (!enabled) return;
     const el = ref.current;
     if (!el) return;
 
-    const lenis = new Lenis({ wrapper: el, content: el, lerp: 0.07, smoothWheel: true, autoRaf: true });
+    const lenis = new Lenis({ wrapper: el, content: el, lerp: 0.14, wheelMultiplier: 1.4, smoothWheel: true, autoRaf: true });
 
     // wrapper와 content가 같은 고정 높이 패널이라 콘텐츠만 늘어나면 ResizeObserver가
     // 감지하지 못한다. 상품·리뷰 렌더링 뒤에도 Lenis의 최대 스크롤 범위를 갱신한다.
