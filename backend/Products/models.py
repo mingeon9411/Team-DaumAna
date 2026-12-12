@@ -64,6 +64,9 @@ class Product(models.Model):
     thumbnail_url = models.CharField(max_length=500) # URLField보다 오라클 VARCHAR2(500) 직결을 위해 CharField 권장
     collection = models.CharField(max_length=20, choices=COLLECTION_CHOICES, default='main')
     same_day_shipping = models.BooleanField(default=False)
+    # 상품 상세페이지 조회수 — Spring Boot(POST /api/shop/products/{id}/views)가 원자적으로 +1 한다.
+    # 홈 상품 목록 중간의 "이 상품은 어떠세요?" 추천(조회수 상위 2개)에 쓴다.
+    view_count = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
