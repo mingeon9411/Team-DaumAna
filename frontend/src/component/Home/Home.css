@@ -165,3 +165,256 @@ body.dark[data-bg][data-pastel] .metallicSilver {
   transform: translateX(-50%) translateY(0) scale(1);
 }
 
+/* ─────────────────────────────────────────────────────────────────────────────
+   "이 상품은 어떠세요?" 크리스마스 액자 — 이미지 에셋 없이 CSS 그라데이션·도형만으로 그린다.
+   색은 헤더 크리스마스 배너(Header.css)와 같은 팔레트(빨강 #d62f3a / 초록 #2e9e55 /
+   금 #f2c14e / 얼음 파랑 눈)를 써서 사이트 장식과 한 세트로 보이게 했다.
+
+   구조:  .xmasFrame (사탕지팡이 줄무늬 테두리, 장식이 테두리 밖으로 삐져나오도록 overflow 보임)
+            ├─ .xmasBow / .xmasHolly  (리본·호랑가시 — 테두리 위에 걸친 장식)
+            └─ .xmasFrameInner (겨울 하늘 배경, 눈이 액자 밖으로 안 새도록 overflow 숨김)
+                  ├─ .xmasSnow ×2     (원근감용 먼 눈 / 가까운 눈 두 겹)
+                  ├─ .xmasLights      (깜빡이는 전구 줄)
+                  ├─ ::after          (바닥에 쌓인 눈 언덕)
+                  └─ 실제 콘텐츠(z-index로 맨 위)
+
+   애니메이션은 전부 transform/opacity만 쓴다 — 레이아웃·페인트를 다시 하지 않고 GPU 합성만
+   하므로, 바로 옆에서 도는 Lenis 스크롤을 방해하지 않는다.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.xmasFrame {
+  position: relative;
+  padding: 7px;
+  border-radius: 32px;
+  /* 사탕지팡이 줄무늬 — border-image는 border-radius와 같이 못 쓰므로, 줄무늬 배경 위에
+     안쪽 박스를 padding만큼 들여 얹어 "둥근 줄무늬 테두리"처럼 보이게 한다. */
+  background: repeating-linear-gradient(-45deg, #d62f3a 0 12px, #fffaf3 12px 24px);
+  box-shadow: 0 18px 40px -18px rgba(142, 22, 32, 0.45);
+}
+
+.xmasFrameInner {
+  position: relative;
+  overflow: hidden;
+  border-radius: 25px;
+  padding: 56px 40px 72px;
+  /* 해 질 녘 눈 오는 하늘 → 아래로 갈수록 밝아지며 눈밭으로 이어진다 */
+  background: linear-gradient(180deg, #9cc2e3 0%, #c4dcf0 45%, #eaf3fb 100%);
+  /* 줄무늬 바로 안쪽의 가는 금색 테두리 */
+  box-shadow: inset 0 0 0 2px rgba(242, 193, 78, 0.85);
+  --xmasFlake: #ffffff;
+}
+
+/* 다크모드 — 밝은 하늘 위에선 상품 카드의 밝은 글자가 안 보이므로 밤하늘로 바꾼다 */
+body.dark .xmasFrameInner {
+  background: linear-gradient(180deg, #0d1a2e 0%, #18304f 60%, #24426a 100%);
+}
+
+/* 바닥에 소복이 쌓인 눈 언덕 — 타원 세 개를 겹친 radial-gradient */
+.xmasFrameInner::after {
+  content: "";
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  bottom: -2px;
+  height: 64px;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 32% 70% at 15% 100%, #ffffff 98%, transparent 100%),
+    radial-gradient(ellipse 40% 55% at 55% 100%, #f7fbff 98%, transparent 100%),
+    radial-gradient(ellipse 30% 80% at 92% 100%, #ffffff 98%, transparent 100%);
+}
+
+body.dark .xmasFrameInner::after {
+  opacity: 0.85;
+}
+
+/* 내리는 눈 — 한 타일(240px) 안에 점(radial-gradient)을 흩뿌려 반복시키고, 레이어 전체를
+   정확히 타일 한 칸만큼 아래로 옮긴 뒤 처음으로 되돌린다. 무늬가 240px 주기라 시작과 끝
+   프레임이 똑같아서 이음매 없이 무한히 내리는 것처럼 보인다. 레이어를 위로 타일 한 칸만큼
+   더 길게(top:-타일) 둬서 맨 위가 비지 않게 한다. */
+.xmasSnow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -240px;
+  bottom: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 20px 30px, var(--xmasFlake) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 70px 120px, var(--xmasFlake) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 130px 60px, var(--xmasFlake) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 190px 180px, var(--xmasFlake) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 40px 200px, var(--xmasFlake) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 110px 225px, var(--xmasFlake) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 220px 95px, var(--xmasFlake) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 160px 15px, var(--xmasFlake) 0 1.5px, transparent 2px);
+  background-size: 240px 240px;
+  opacity: 0.7;
+  animation: xmasSnowFallFar 16s linear infinite;
+  will-change: transform;
+}
+
+/* 가까운 눈 — 더 크고, 더 빨리, 살짝 옆으로 흩날리며 내려 원근감을 만든다 */
+.xmasSnow--near {
+  top: -320px;
+  left: -320px;
+  background-image:
+    radial-gradient(circle at 40px 60px, var(--xmasFlake) 0 3px, transparent 3.5px),
+    radial-gradient(circle at 150px 180px, var(--xmasFlake) 0 2.5px, transparent 3px),
+    radial-gradient(circle at 260px 90px, var(--xmasFlake) 0 3px, transparent 3.5px),
+    radial-gradient(circle at 90px 270px, var(--xmasFlake) 0 2.5px, transparent 3px),
+    radial-gradient(circle at 300px 230px, var(--xmasFlake) 0 3px, transparent 3.5px);
+  background-size: 320px 320px;
+  opacity: 0.95;
+  animation: xmasSnowFallNear 9s linear infinite;
+}
+
+@keyframes xmasSnowFallFar {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, 240px, 0); }
+}
+
+/* 옆으로도 정확히 타일 한 칸(320px)만큼 움직여야 이음매가 안 보인다 — 그래서 레이어를
+   왼쪽으로도 한 칸 더 길게(left:-320px) 뒀다. */
+@keyframes xmasSnowFallNear {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(320px, 320px, 0); }
+}
+
+/* 액자 윗변 안쪽에 걸린 전구 줄 — 헤더 배너 전구와 같은 레시피(전선 + 두 겹 전구가
+   엇갈려 깜빡임). 전구 주위 빛번짐을 그라데이션에 미리 그려두고 opacity만 깜빡여서
+   매 프레임 다시 그릴 필요가 없다. */
+.xmasLights {
+  position: absolute;
+  top: 14px;
+  left: 24px;
+  right: 24px;
+  height: 16px;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent 7px, rgba(40, 60, 45, 0.45) 7px, rgba(40, 60, 45, 0.45) 8px, transparent 8px);
+}
+
+.xmasLights::before,
+.xmasLights::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat-x;
+  background-size: 88px 16px, 88px 16px;
+  animation: xmasLightsTwinkle 2.4s ease-in-out infinite;
+}
+
+.xmasLights::before {
+  background-image:
+    radial-gradient(circle at center, #ff5a5a 0 4px, rgba(255, 90, 90, 0.35) 4px 7px, transparent 7.5px),
+    radial-gradient(circle at center, #ffd166 0 4px, rgba(255, 209, 102, 0.35) 4px 7px, transparent 7.5px);
+  /* 전구 중심이 88px 타일 안 11/33/55/77px에 오도록 — 0에 두면 양 끝 전구가 반쯤 잘린다 */
+  background-position: -33px 0, 11px 0;
+}
+
+.xmasLights::after {
+  background-image:
+    radial-gradient(circle at center, #3fbf6a 0 4px, rgba(63, 191, 106, 0.35) 4px 7px, transparent 7.5px),
+    radial-gradient(circle at center, #5aa9ff 0 4px, rgba(90, 169, 255, 0.35) 4px 7px, transparent 7.5px);
+  background-position: -11px 0, 33px 0;
+  animation-delay: -1.2s;
+}
+
+@keyframes xmasLightsTwinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* 윗변 가운데 빨간 리본 — 고리 두 개(::before/::after, 테두리만 있는 둥근 도형을 비스듬히)
+   + 가운데 매듭(자기 배경) + 아래로 늘어진 꼬리 두 개(<i>) */
+.xmasBow {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 64px;
+  height: 34px;
+  transform: translateX(-50%);
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 48%, #e8464f 0 5px, #9e1b22 5px 7px, transparent 7.5px);
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.18));
+}
+
+.xmasBow::before,
+.xmasBow::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  width: 24px;
+  height: 18px;
+  border: 5px solid #d62f3a;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  box-sizing: border-box;
+}
+
+.xmasBow::before { left: 4px; transform: rotate(-18deg); }
+.xmasBow::after { right: 4px; transform: rotate(18deg); }
+
+.xmasBow i {
+  position: absolute;
+  top: 20px;
+  width: 8px;
+  height: 18px;
+  background: #d62f3a;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); /* 꼬리 끝 V자 컷 */
+}
+
+.xmasBow i:first-child { left: 22px; transform: rotate(18deg); }
+.xmasBow i:last-child { right: 22px; transform: rotate(-18deg); }
+
+/* 모서리 호랑가시 — 잎 두 장(::before/::after, 한쪽 모서리만 각진 잎 모양) + 빨간 열매 세 알
+   (<i> 하나에 box-shadow로 복제). 왼쪽 위 / 오른쪽 아래에 대칭으로 걸어둔다. */
+.xmasHolly {
+  position: absolute;
+  width: 64px;
+  height: 44px;
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.18));
+}
+
+.xmasHolly::before,
+.xmasHolly::after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  width: 30px;
+  height: 16px;
+  background: linear-gradient(135deg, #47b86a, #1f6e3a);
+  border-radius: 0 100% 0 100%;
+}
+
+.xmasHolly::before { left: 2px; transform: rotate(-22deg); }
+.xmasHolly::after { right: 2px; transform: scaleX(-1) rotate(-22deg); }
+
+.xmasHolly i {
+  position: absolute;
+  top: 15px;
+  left: 27px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  z-index: 1;
+  background: radial-gradient(circle at 35% 30%, #ff9a9a 0 1.5px, #d62f3a 2.5px, #8e1620 100%);
+  box-shadow: -6px 6px 0 -0.5px #c22631, 6px 6px 0 -0.5px #b8222c;
+}
+
+.xmasHolly--tl { top: -16px; left: -14px; transform: rotate(-30deg); }
+.xmasHolly--br { bottom: -16px; right: -14px; transform: rotate(150deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .xmasSnow,
+  .xmasLights::before,
+  .xmasLights::after {
+    animation: none;
+  }
+}
+

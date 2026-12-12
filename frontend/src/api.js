@@ -107,6 +107,8 @@ export const deleteCartItem = (itemId) => API.delete('/cart', { data: { item_id:
 export const searchProducts = (query) => API.get(`/products?search=${encodeURIComponent(query)}`);
 export const semanticSearchProducts = (query) => API.get(`/products/semantic-search?q=${encodeURIComponent(query)}`);
 export const getProductDetail = (id) => API.get(`/products/${id}`);
+// 상세페이지 조회수 +1 (비로그인도 가능) — 홈 "이 상품은 어떠세요?" 추천의 정렬 기준.
+export const increaseProductViewCount = (id) => API.post(`/products/${id}/views`);
 // collection: "main"(메인 페이지 PRODUCTS). 이름/가격/설명/썸네일을 DB에서 받아와
 // 프론트 로컬 데이터(이미지 import, 인테리어 컷, 뱃지 등)에 덮어씌우는 용도.
 export const getProductsByCollection = (collection) => API.get(`/products?collection=${encodeURIComponent(collection)}`);

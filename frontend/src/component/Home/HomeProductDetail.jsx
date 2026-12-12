@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ChevronLeft, ChevronRight, ChevronDown, Heart, Star, Sparkles, Ruler, ShieldCheck, ImagePlus, X, Share2 } from "lucide-react";
 import { PRODUCTS, labelKo, LABEL_BADGE, isTodayShipAvailable, CATEGORY_TREE } from "./Home";
-import { addToCart, getReviews, createReview, uploadReviewImage, getProductDetail } from "../../api";
+import { addToCart, getReviews, createReview, uploadReviewImage, getProductDetail, increaseProductViewCount } from "../../api";
 import { useWishlist } from "../../hooks/useWishlist";
 import { addRecentlyViewed } from "../../utils/recentlyViewed";
 import { useAuthModal } from "../../context/AuthModalContext";
@@ -103,6 +103,12 @@ function HomeProductDetail() {
     setReviewImagePreview(null);
     const viewedProduct = PRODUCTS.find((item) => item.id === productId);
     addRecentlyViewed(viewedProduct || { id: productId });
+    // 조회수는 탭 세션당 상품 1회만 센다 — 새로고침·뒤로가기 반복으로 부풀지 않게.
+    const viewedKey = `viewCounted:${productId}`;
+    if (!sessionStorage.getItem(viewedKey)) {
+      sessionStorage.setItem(viewedKey, "1");
+      increaseProductViewCount(productId).catch(() => sessionStorage.removeItem(viewedKey));
+    }
   }, [productId]);
 
   useEffect(() => {

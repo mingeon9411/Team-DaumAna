@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 
 import { useWishlist } from "../../hooks/useWishlist";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Heart, X, Search, Camera, ShoppingBag, Star } from "lucide-react";
 import "./Home.css";
@@ -398,7 +398,32 @@ function Label({ children, className = "" }) {
 // 올리면 하단에 색상 스와치가 뜨고, 스와치에 커서를 올리면 그 색상 사진으로 바뀐다.
 // 스와치 클릭은 상세페이지 이동(카드 전체 onClick)을 막기만 하고 실제 옵션 선택은
 // 상세페이지에서 한다 — 목록에서는 "미리보기"만 제공.
-function ProductCard({ p, wished, cartCount, todayShipRemaining, onToggleWish, onClick }) {
+// 오늘 발송 배지 + 마감 카운트다운. 1초마다 바뀌는 건 이 작은 컴포넌트뿐이다 — 예전엔 Home이
+// now 상태를 들고 매초 갱신해서 홈 전체(상품 카드 수십 개, 배너, 룩북, 리뷰)가 1초마다 다시
+// 렌더링됐고, 스크롤 중 주기적인 프레임 끊김의 원인이 됐다.
+function TodayShipInfo() {
+  const [remaining, setRemaining] = useState(() => getTodayShipRemaining());
+  useEffect(() => {
+    const timer = window.setInterval(() => setRemaining(getTodayShipRemaining()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  if (remaining === null) return null;
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
+        <span className="text-[11px] font-semibold rounded-full px-2 py-0.5 border border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-800/60 dark:bg-violet-950/40 dark:text-violet-300" style={MONO}>
+          ⚡ 오늘 발송
+        </span>
+        <span className="text-[11px] font-semibold rounded-full px-2 py-0.5 border border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-300" style={MONO}>
+          오후 6시 이전까지 구매 시 당일 배송
+        </span>
+      </div>
+      <p className="text-xs text-red-600 dark:text-red-400" style={MONO}>오늘 발송 마감까지 {formatCountdown(remaining)}</p>
+    </>
+  );
+}
+
+function ProductCard({ p, wished, cartCount, onToggleWish, onClick }) {
   const [colorIdx, setColorIdx] = useState(0);
   const priceNum = Number(p.price.replace(/,/g, ""));
   const originalNum = p.originalPrice ? Number(p.originalPrice.replace(/,/g, "")) : 0;
@@ -407,7 +432,6 @@ function ProductCard({ p, wished, cartCount, todayShipRemaining, onToggleWish, o
   const displayImage = p.colors ? p.colors[colorIdx].image : p.image;
   const displayAlt = p.colors ? p.colors[colorIdx].alt : p.alt;
   const labelBadge = LABEL_BADGE[p.label];
-  const todayShipAvailable = p.sameDayShipping && todayShipRemaining !== null;
   const lowestStock = p.options?.reduce((lowest, option) => Math.min(lowest, option.stock_count), Infinity);
 
   return (
@@ -482,19 +506,7 @@ function ProductCard({ p, wished, cartCount, todayShipRemaining, onToggleWish, o
           무료배송
         </span>
       </div>
-      {todayShipAvailable && (
-        <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
-          <span className="text-[11px] font-semibold rounded-full px-2 py-0.5 border border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-800/60 dark:bg-violet-950/40 dark:text-violet-300" style={MONO}>
-            ⚡ 오늘 발송
-          </span>
-          <span className="text-[11px] font-semibold rounded-full px-2 py-0.5 border border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-300" style={MONO}>
-            오후 6시 이전까지 구매 시 당일 배송
-          </span>
-        </div>
-      )}
-      {todayShipAvailable && (
-        <p className="text-xs text-red-600 dark:text-red-400" style={MONO}>오늘 발송 마감까지 {formatCountdown(todayShipRemaining)}</p>
-      )}
+      {p.sameDayShipping && <TodayShipInfo />}
       {lowestStock <= 5 && (
         <p className="text-sm font-bold text-red-600 dark:text-red-400">마감임박! 상품이 {lowestStock}개 남았습니다!</p>
       )}
@@ -511,6 +523,65 @@ function ProductCard({ p, wished, cartCount, todayShipRemaining, onToggleWish, o
   );
 }
 
+// 크리스마스 액자(사탕지팡이 테두리 + 리본·호랑가시 + 전구 줄 + 눈 내리는 겨울 하늘).
+// 장식은 전부 Home.css(.xmas*)의 CSS로 그린다. 추천 섹션은 항상, 룩북·리뷰 모음은
+// 2026년 동안만(SeasonalXmasFrame) 이 액자를 쓴다.
+function XmasFrame({ children }) {
+  return (
+    <div className="xmasFrame">
+      <span className="xmasBow" aria-hidden="true"><i /><i /></span>
+      <span className="xmasHolly xmasHolly--tl" aria-hidden="true"><i /></span>
+      <span className="xmasHolly xmasHolly--br" aria-hidden="true"><i /></span>
+      <div className="xmasFrameInner">
+        <div className="xmasSnow" aria-hidden="true" />
+        <div className="xmasSnow xmasSnow--near" aria-hidden="true" />
+        <div className="xmasLights" aria-hidden="true" />
+        <div className="relative z-10">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+// 2027-01-01 00:00(KST)부터는 자동으로 원래 디자인(액자 없음 + 헤어라인)으로 돌아간다 —
+// 연말에 따로 코드를 되돌리러 올 필요가 없게. 페이지를 연 시점 기준으로 한 번만 판정한다.
+const IS_XMAS_SEASON_2026 = Date.now() < Date.parse("2027-01-01T00:00:00+09:00");
+
+function SeasonalXmasFrame({ children }) {
+  return IS_XMAS_SEASON_2026 ? <XmasFrame>{children}</XmasFrame> : children;
+}
+
+// 상품 목록 중간의 추천 섹션처럼, 처음엔 숨겨뒀다가 스크롤로 화면에 들어오는 순간
+// 아래에서 살짝 떠오르며 나타나게 한다. 한 번 보이면 다시 숨기지 않는다.
+// - opacity/translate만 전환한다(GPU 합성만 쓰고 레이아웃을 다시 계산하지 않아 스크롤과 안 부딪힘).
+//   Tailwind v4의 translate-y-*는 transform이 아니라 CSS translate 속성을 쓰므로 transform이 아닌 translate를 지정.
+// - 이징은 easeOutExpo 계열 — 처음엔 빠르게 떠오르다 끝에서 아주 천천히 내려앉아, 멈추는 순간이 안 보인다.
+// - delay로 여러 요소를 차례로(stagger) 띄울 수 있다.
+// - "동작 줄이기" 설정 사용자에겐 애니메이션 없이 바로 보여준다.
+function RevealOnScroll({ className = "", delay = 0, children }) {
+  const ref = useRef(null);
+  const [shown, setShown] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  useEffect(() => {
+    if (shown) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setShown(true);
+        observer.disconnect();
+      }
+    }, { threshold: 0.2 });
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [shown]);
+  return (
+    <div
+      ref={ref}
+      className={`${className} transition-[opacity,translate] duration-[1400ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${shown ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}
+      style={{ transitionDelay: `${delay}ms` }}
+    >
+      {children}
+    </div>
+  );
+}
+
 function Home() {
   const { wishlist: wishItems, toggleWish } = useWishlist();
   const wishlist = wishItems.map((item) => item.id);
@@ -521,13 +592,6 @@ function Home() {
   const [lookbookPage, setLookbookPage] = useState(0);
   const [lookbookViewerIndex, setLookbookViewerIndex] = useState(null);
   const [cartCounts, setCartCounts] = useState({});
-  const [now, setNow] = useState(() => new Date());
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-  const todayShipRemaining = getTodayShipRemaining(now);
 
   // 상품 이름/가격/설명은 더 이상 프론트에만 하드코딩돼 있지 않고, 백엔드
   // JIPDAUM_PRODUCT(collection='main')에서 받아와 덮어쓴다. id로 매칭하고,
@@ -559,6 +623,7 @@ function Home() {
         originalPrice: typeof api.original_price === "number" ? api.original_price.toLocaleString() : p.originalPrice,
         options: api.options,
         sameDayShipping: api.same_day_shipping,
+        viewCount: api.view_count ?? 0,
       };
   });
 
@@ -741,6 +806,15 @@ function Home() {
       return matchesTop && matchesCategory && matchesMid && matchesQuery;
     });
   })();
+
+  // "이 상품은 어떠세요?" — 상품 목록을 훑어 내리는 도중(목록 한가운데 줄 경계)에 끼워 넣는 추천.
+  // 전체 방문자의 상세페이지 조회수(JIPDAUM_PRODUCT.view_count) 상위 2개를 보여준다.
+  // 조회수가 0인 상품은 빼므로, 아직 조회 기록이 없거나 API가 안 붙었으면 섹션 자체가 안 뜬다.
+  const recommendInsertAt = Math.floor(filteredProducts.length / 6) * 3; // 3열 그리드의 가운데 줄 경계
+  const recommendedProducts = mergedProducts
+    .filter((p) => p.viewCount > 0)
+    .sort((a, b) => b.viewCount - a.viewCount)
+    .slice(0, 2);
 
   const lookbookPageCount = Math.ceil(LOOKBOOK_PHOTOS.length / LOOKBOOK_PAGE_SIZE);
   const lookbookPhotos = LOOKBOOK_PHOTOS.slice(
@@ -951,16 +1025,49 @@ function Home() {
           </p>
         ) : (
         <div className="relative z-10 max-w-7xl mx-auto w-full grid grid-cols-3 gap-8">
-          {filteredProducts.map((p) => (
-            <ProductCard
-              key={p.id}
-              p={p}
-              wished={wishlist.includes(p.id)}
-              cartCount={cartCounts[p.id] || 0}
-              todayShipRemaining={todayShipRemaining}
-              onToggleWish={toggleWish}
-              onClick={() => navigate(`/item/${p.id}`)}
-            />
+          {filteredProducts.map((p, i) => (
+            <Fragment key={p.id}>
+              {/* 한 줄(3개)만 있는 짧은 목록엔 "중간"이 없으니 끼워 넣지 않는다 */}
+              {i === recommendInsertAt && recommendInsertAt >= 3 && recommendedProducts.length > 0 && (
+                // 크리스마스 액자(사탕지팡이 테두리 + 리본·호랑가시 + 전구 줄) 안의 눈 내리는
+                // 겨울 하늘 위에, 룩북·리뷰 모음과 같은 섹션 문법(영문 라벨 → 세리프 제목 → 설명)을
+                // 왼쪽 1칸, 목록과 똑같은 ProductCard 2개를 나머지 2칸에 둔다. 장식은 전부 Home.css.
+                // 액자 → 제목 → 카드1 → 카드2 순으로 0.18초씩 늦게 떠올라 한 덩어리가 툭 튀어나오지 않는다.
+                <div className="col-span-3 py-10">
+                  <RevealOnScroll>
+                    <XmasFrame>
+                        <div className="grid grid-cols-3 gap-8">
+                          <RevealOnScroll delay={180} className="flex flex-col justify-center">
+                            <Label>RECOMMEND</Label>
+                            <h2 className="text-2xl md:text-3xl font-light mt-2 mb-3" style={SERIF}>이 상품은 어떠세요?</h2>
+                            <p className="text-sm text-muted-foreground">
+                              다른 고객님들이 가장 많이 살펴본 상품이에요.
+                            </p>
+                          </RevealOnScroll>
+                          {recommendedProducts.map((rp, idx) => (
+                            <RevealOnScroll key={rp.id} delay={(idx + 2) * 180}>
+                              <ProductCard
+                                p={rp}
+                                wished={wishlist.includes(rp.id)}
+                                cartCount={cartCounts[rp.id] || 0}
+                                onToggleWish={toggleWish}
+                                onClick={() => navigate(`/item/${rp.id}`)}
+                              />
+                            </RevealOnScroll>
+                          ))}
+                        </div>
+                    </XmasFrame>
+                  </RevealOnScroll>
+                </div>
+              )}
+              <ProductCard
+                p={p}
+                wished={wishlist.includes(p.id)}
+                cartCount={cartCounts[p.id] || 0}
+                onToggleWish={toggleWish}
+                onClick={() => navigate(`/item/${p.id}`)}
+              />
+            </Fragment>
           ))}
         </div>
         )}
@@ -968,6 +1075,8 @@ function Home() {
         {/* 룩북 최신 게시물 미리보기 — 좌우로 넘겨보는 가로 카드열, 전체는 /lookbook에서. */}
         {latestLookbookPosts.length > 0 && (
           <div className="relative z-10 max-w-7xl mx-auto w-full mt-20">
+            {/* 2026년 동안만 크리스마스 액자 — 액자가 구분선 역할을 하므로 그동안 헤어라인은 뺀다 */}
+            <SeasonalXmasFrame>
             <div className="flex items-end justify-between gap-4 mb-6">
               <div>
                 <span className="text-[10px] tracking-[0.25em] text-muted-foreground uppercase" style={MONO}>LOOKBOOK</span>
@@ -982,7 +1091,7 @@ function Home() {
                 더보기 <ChevronRight size={13} />
               </button>
             </div>
-            <Hairline className="mb-10" />
+            {!IS_XMAS_SEASON_2026 && <Hairline className="mb-10" />}
             <div className="flex gap-5 overflow-x-auto snap-x snap-mandatory pb-2">
               {latestLookbookPosts.map((post) => {
                 const cover = resolveProductVariant(post.coverId, post.coverColor);
@@ -1007,18 +1116,21 @@ function Home() {
                 );
               })}
             </div>
+            </SeasonalXmasFrame>
           </div>
         )}
 
         {/* 룩북을 본 뒤 실제 고객 후기까지 자연스럽게 이어지도록 최신 룩북 바로 아래에 둔다.
             운영 DB에 사진 리뷰가 아직 없어도 섹션을 숨기지 않아 첫 리뷰를 남길 경로가 보인다. */}
         <div className="relative z-10 max-w-7xl mx-auto w-full mt-20">
+          {/* 룩북과 같이 2026년 동안만 크리스마스 액자 */}
+          <SeasonalXmasFrame>
           <span className="text-[10px] tracking-[0.25em] text-muted-foreground uppercase" style={MONO}>REVIEW</span>
           <h2 className="text-2xl md:text-3xl font-light mt-2 mb-3" style={SERIF}>리뷰 모음</h2>
           <p className="text-sm text-muted-foreground mb-8 max-w-md">
             모든 상품에 남겨주신 후기를 최신순으로 모았어요.
           </p>
-          <Hairline className="mb-10" />
+          {!IS_XMAS_SEASON_2026 && <Hairline className="mb-10" />}
           {recentReviews.length > 0 ? (
             <div className="flex gap-5 overflow-x-auto snap-x snap-mandatory pb-2">
               {recentReviews.map((r) => {
@@ -1063,6 +1175,7 @@ function Home() {
               </button>
             </div>
           )}
+          </SeasonalXmasFrame>
         </div>
 
         <SiteFooter />
