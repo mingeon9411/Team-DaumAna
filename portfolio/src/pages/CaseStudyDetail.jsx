@@ -61,7 +61,7 @@ export default function CaseStudyDetail() {
         </h1>
 
         <p className="mt-2 text-sm" style={{ color: "var(--color-muted)" }}>
-          2·3차 개인 고도화 사례 · 1차는 3인 팀의 백엔드 담당으로 참여
+          2·3차 개인 고도화 사례 · 1차는 3인 팀의 백엔드·프론트엔드 담당으로 참여
         </p>
 
         {item.meta.highlights?.length ? (

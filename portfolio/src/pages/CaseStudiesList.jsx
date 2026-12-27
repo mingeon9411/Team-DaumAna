@@ -19,7 +19,7 @@ export default function CaseStudiesList() {
         Case Studies
       </h1>
       <p className="animate-in mt-3" style={{ color: "var(--color-muted)", animationDelay: `${STEP}ms` }}>
-        1차 3인 팀 프로젝트에서 백엔드를 맡은 뒤, 2·3차 개인 고도화에서 겪은 설계 결정·장애 대응·검증 과정을 정리했습니다.
+        1차 3인 팀 프로젝트에서 백엔드와 프론트엔드를 함께 맡은 뒤, 2·3차 개인 고도화에서 겪은 설계 결정·장애 대응·검증 과정을 정리했습니다.
         (도메인/경로/커밋 해시는 일부 마스킹)
       </p>
 

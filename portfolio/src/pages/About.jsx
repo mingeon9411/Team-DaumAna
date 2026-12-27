@@ -100,7 +100,7 @@ const PROLOGUE = [
   {
     title: "01. 팀 구성과 맡은 부분",
     items: [
-      "1차(2026.05.28–06.11)는 3인 팀 프로젝트였고, 저는 백엔드를 맡아 Django·Oracle로 첫 버전을 만들었습니다.",
+      "1차(2026.05.28–06.11)는 3인 팀 프로젝트였고, 저는 백엔드(Django·Oracle)와 프론트엔드를 함께 맡아 첫 버전을 만들었습니다.",
       "이후 2·3차는 개인 고도화로 진행했습니다. API를 Spring Boot로 이관하고 DB를 MySQL로 전환했으며, 주문·결제·쿠폰 기능과 배포까지 담당했습니다.",
     ],
   },
@@ -144,7 +144,7 @@ export default function About() {
           About
         </h1>
         <p className="mt-2 text-sm font-medium" style={{ color: "var(--color-accent)" }}>
-          쿠팡풀필먼트서비스 출고 현장 PS 1년 7개월 → 백엔드 개발자
+          쿠팡풀필먼트서비스 출고 현장 PS 1년 7개월 → 풀스택 개발자
         </p>
         <p className="mt-5 text-lg leading-relaxed" style={{ color: "var(--color-muted)" }}>
           출고 현장에서 1년 7개월 동안 문제 해결 업무를 맡으며, 전산 장애가 현장 전체를 멈춰 세우는 상황을
@@ -182,14 +182,14 @@ export default function About() {
       <section className="card p-6 sm:p-10" aria-labelledby="team-roles-title">
         <h2 id="team-roles-title" className="text-lg font-semibold">집다움 · 단계별 참여와 역할</h2>
         <p className="mt-3 text-sm leading-relaxed" style={{ color: "var(--color-muted)" }}>
-          1차 프로젝트에서는 3인 팀의 백엔드 담당으로 참여했습니다.
-          이후 2·3차에서는 개인 개발로 프론트엔드, 백엔드, 데이터베이스, 배포까지 범위를 넓혀 집다움을 고도화했습니다.
+          1차 프로젝트에서는 3인 팀에서 백엔드와 프론트엔드를 함께 담당했습니다.
+          이후 2·3차에서는 개인 개발로 데이터베이스와 배포까지 범위를 넓혀 집다움을 고도화했습니다.
         </p>
         <dl className="mt-5 grid gap-4 sm:grid-cols-2">
           <div className="rounded-2xl p-5" style={{ background: "var(--color-bg)" }}>
             <dt className="font-semibold">1차 · 3인 팀 프로젝트</dt>
             <dd className="mt-2 text-sm leading-relaxed" style={{ color: "var(--color-muted)" }}>
-              2026.05.28–06.11 · 담당 역할: 백엔드 개발<br />
+              2026.05.28–06.11 · 담당 역할: 백엔드·프론트엔드 개발<br />
               Django·Oracle 기반 초기 프로젝트에 팀원으로 참여했습니다.
             </dd>
             <dd className="mt-3 text-sm"><a href="/work-logs#phase-1" className="underline">1차 작업일지 보기 →</a></dd>

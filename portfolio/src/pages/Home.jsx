@@ -62,7 +62,7 @@ const QUICK_LINKS = [
 ];
 
 const HEADLINE_LINE1 = "WMS 현장 전산 경험을 녹여";
-const HEADLINE_LINE2 = "백엔드 중심의 실무형 풀스택을 만드는 개발자, 강민건";
+const HEADLINE_LINE2 = "프론트엔드와 백엔드를 함께 만드는 풀스택 개발자, 강민건";
 const HEADLINE_STEP = 18; // 글자당 등장 간격(ms)
 const HEADLINE_START = 80;
 const LINE2_START = HEADLINE_START + HEADLINE_LINE1.length * HEADLINE_STEP;
@@ -179,12 +179,12 @@ export default function Home() {
         />
 
         <div className="animate-in" style={{ animationDelay: `${AFTER_HEADLINE + 100}ms` }}>
-          <p className="font-semibold">Backend Engineer · Full-Stack Capable</p>
+          <p className="font-semibold">Full-Stack Engineer · Frontend & Backend</p>
           <p className="mt-1 text-xs tracking-wide" style={{ color: "var(--color-muted)" }}>
             강민건
           </p>
           <p className="mt-1 text-xs tracking-wide" style={{ color: "var(--color-muted)" }}>
-            1차 3인 팀 · 백엔드 담당 → 2·3차 개인 고도화
+            1차 3인 팀 · 백엔드·프론트엔드 담당 → 2·3차 개인 고도화
           </p>
         </div>
 
