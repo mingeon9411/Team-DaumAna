@@ -55,8 +55,8 @@ import cloudSandalWhite from "../../assets/products/생활용품/욕실화/(욕�
 import rugBInterior from "../../assets/interior/(소품) 북유럽풍 러그 B형 -인테리어.jpg";
 import patternLaundryBasketInterior from "../../assets/interior/(소품) 북유럽 문양 빨래 바구니 - 인테리어.jpg";
 import rugAInterior from "../../assets/interior/(소품) 북유럽풍 러그 A형 - 인테리어.jpg";
-import linenLaundryBasketInterior from "../../assets/interior/(소품) 린넨 빨래 바구니 - 인테리어.png";
-import ecoWoodLaundryBasketInterior from "../../assets/interior/(수납) 친환경 우드 빨래 바구니 - 인테리어.png";
+import linenLaundryBasketInterior from "../../assets/interior/(소품) 린넨 빨래 바구니 - 인테리어.jpg";
+import ecoWoodLaundryBasketInterior from "../../assets/interior/(수납) 친환경 우드 빨래 바구니 - 인테리어.jpg";
 import pastelPatternBedInterior from "../../assets/interior/(침대) 북유럽풍 파스텔 문양 침대 - 인테리어.jpg";
 import woodMoodLampInterior from "../../assets/interior/(무드등) 북유럽풍 우드 무드등 - 인테리어.jpg";
 import smallMoodLampInterior from "../../assets/interior/(무드등) 북유럽풍 침대 작은 무드등 - 인테리어.jpg";
@@ -425,6 +425,9 @@ function TodayShipInfo() {
 
 function ProductCard({ p, wished, cartCount, onToggleWish, onClick }) {
   const [colorIdx, setColorIdx] = useState(0);
+  // 인테리어 컷은 커서를 올려야만 보이므로, 처음 올렸을 때 받는다 — 미리 다 받으면
+  // 첫 화면에서 안 보이는 사진 수 MB를 내려받고, 커서가 없는 모바일에선 끝내 안 쓰인다.
+  const [interiorWanted, setInteriorWanted] = useState(false);
   const priceNum = Number(p.price.replace(/,/g, ""));
   const originalNum = p.originalPrice ? Number(p.originalPrice.replace(/,/g, "")) : 0;
   const hasDiscount = originalNum > priceNum;
@@ -438,6 +441,7 @@ function ProductCard({ p, wished, cartCount, onToggleWish, onClick }) {
     <article className="group cursor-pointer" onClick={onClick}>
       <div
         className="relative overflow-hidden rounded-2xl bg-muted mb-3 aspect-5/6"
+        onMouseEnter={() => setInteriorWanted(true)}
         onMouseLeave={() => setColorIdx(0)}
       >
         {/* 상품 목록은 비교 스캔이 목적이라 카드 크기를 통일한다.
@@ -448,11 +452,14 @@ function ProductCard({ p, wished, cartCount, onToggleWish, onClick }) {
             모습이 서서히 겹쳐지며 "- 인테리어" 버전으로 잠깐 전환된다. */}
         {p.interiorImage && (
           <>
-            <img
-              src={p.interiorImage}
-              alt={`${p.alt} - 인테리어`}
-              className="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-            />
+            {interiorWanted && (
+              <img
+                src={p.interiorImage}
+                alt={`${p.alt} - 인테리어`}
+                decoding="async"
+                className="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+              />
+            )}
             <span
               className="absolute bottom-3 left-3 rounded-full bg-foreground/70 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-background opacity-0 backdrop-blur-sm transition-opacity duration-500 group-hover:opacity-100"
               style={MONO}
@@ -1105,6 +1112,8 @@ function Home() {
                       <img
                         src={cover?.interiorImage || cover?.image}
                         alt={post.title}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
                       />
                     </div>
@@ -1216,7 +1225,7 @@ function Home() {
                 className="group overflow-hidden bg-muted aspect-square cursor-pointer relative"
                 onClick={() => setLookbookViewerIndex(lookbookPage * LOOKBOOK_PAGE_SIZE + i)}
               >
-                <img src={src} alt={`리빙 갤러리 ${lookbookPage * LOOKBOOK_PAGE_SIZE + i + 1}`} className="w-full h-full object-cover group-hover:scale-[1.05] transition-transform duration-600" />
+                <img src={src} alt={`리빙 갤러리 ${lookbookPage * LOOKBOOK_PAGE_SIZE + i + 1}`} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-[1.05] transition-transform duration-600" />
                 <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/15 transition-colors duration-300" />
                 <Camera className="absolute top-2 right-2 text-white drop-shadow" size={14} />
               </div>

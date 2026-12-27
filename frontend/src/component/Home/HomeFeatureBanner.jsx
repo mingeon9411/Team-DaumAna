@@ -74,16 +74,29 @@ function HomeFeatureBanner({ products }) {
     return () => { cancelled = true; };
   }, [products, usedIds]);
 
-  const toggleVideo = () => {
+  // 브랜드 영상(약 6.5MB)은 화면에 보일 때만 재생한다 — 처음 보이기 전엔 src를
+  // 안 붙여 첫 화면에서 내려받지 않고, 화면 밖으로 나가면 멈췄다가 돌아오면 이어서
+  // 재생한다. 사용자가 일시정지 버튼으로 멈춘 상태(playing=false)는 그대로 존중한다.
+  const [inView, setInView] = useState(false);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => {
+      setInView(entry.isIntersecting);
+      if (entry.isIntersecting) setSeen(true);
+    }, { threshold: 0.25 }); // 모바일 첫 화면처럼 아래 끝에 몇 px만 걸친 상태에선 받지 않는다
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
-    if (playing) {
-      video.pause();
-    } else {
-      video.play().catch(() => {});
-    }
-    setPlaying((v) => !v);
-  };
+    if (!video || !seen) return;
+    if (inView && playing) video.play().catch(() => {});
+    else video.pause();
+  }, [inView, playing, seen]);
+
+  const toggleVideo = () => setPlaying((v) => !v);
 
   const cards = [
     { tag: "인기 많은 상품", product: popularProduct },
@@ -98,8 +111,7 @@ function HomeFeatureBanner({ products }) {
         <video
           ref={videoRef}
           className="featBannerVideoEl"
-          src="/videos/jipdaum-brand.mp4"
-          autoPlay
+          src={seen ? "/videos/jipdaum-brand.mp4" : undefined}
           muted
           loop
           playsInline
@@ -130,7 +142,7 @@ function HomeFeatureBanner({ products }) {
             <span className="featBannerCardImgWrap">
               <img src={c.product.image} alt={c.product.name} className="featBannerCardImg" />
               {c.product.interiorImage && (
-                <img src={c.product.interiorImage} alt="" aria-hidden="true" className="featBannerCardImg featBannerCardImgInterior" />
+                <img src={c.product.interiorImage} alt="" aria-hidden="true" loading="lazy" decoding="async" className="featBannerCardImg featBannerCardImgInterior" />
               )}
             </span>
             <span className="featBannerCardTag" style={MONO}>{c.tag}</span>
